@@ -1,0 +1,16 @@
+spring:
+    
+    application:
+        name: renacer
+    datasource:
+        driverClassName: org.postgresql.Driver
+        url: jdbc:postgresql://localhost:5432/renacer
+        username: postgres
+        password: GraSoAres211
+
+    security:
+        user:
+            name: admin
+            password: admin
+server:
+  port: 3000

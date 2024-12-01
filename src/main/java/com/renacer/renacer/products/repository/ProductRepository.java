@@ -1,0 +1,15 @@
+package com.renacer.renacer.products.repository;
+
+import java.util.UUID;
+
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.stereotype.Repository;
+
+import com.renacer.renacer.products.models.ProductModel;
+
+
+
+@Repository
+public interface ProductRepository extends CrudRepository<ProductModel, UUID> {
+
+}

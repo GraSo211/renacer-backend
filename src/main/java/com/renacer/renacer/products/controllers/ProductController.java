@@ -1,0 +1,68 @@
+package com.renacer.renacer.products.controllers;
+
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.renacer.renacer.products.Services.ProductService;
+import com.renacer.renacer.products.models.ProductModelDTO;
+
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@RestController
+@RequestMapping("/api/products")
+@AllArgsConstructor
+public class ProductController {
+    private final ProductService productService;
+
+    @GetMapping("/")
+    public ResponseEntity<Iterable<ProductModelDTO>> getAllProducts() {
+        
+        return new ResponseEntity<>(productService.findAllProducts(), HttpStatus.OK );
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ProductModelDTO> getProductById(@PathVariable UUID id) {
+        
+        return new ResponseEntity<>(productService.findProduct(id), HttpStatus.OK );
+    }
+    
+
+    @PostMapping("/")
+    public ResponseEntity<ProductModelDTO> postProduct(@Valid @RequestBody ProductModelDTO productModel){
+        return new ResponseEntity<>(productService.saveProduct(productModel), HttpStatus.CREATED);
+    }
+
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ProductModelDTO> putProduct(@PathVariable UUID id, @Valid @RequestBody ProductModelDTO productModel){
+        ProductModelDTO updatedProduct = productService.updateProduct(id, productModel);
+        if(updatedProduct != null){
+            return ResponseEntity.ok(updatedProduct) ;
+        }else{
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @DeleteMapping("/{id}") 
+    public ResponseEntity<HttpStatus> deleteProduct(@PathVariable UUID id){
+        productService.deleteProduct(id);
+        return ResponseEntity.ok().build();
+    }
+
+
+
+
+}
