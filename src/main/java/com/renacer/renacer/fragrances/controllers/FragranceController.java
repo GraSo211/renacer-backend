@@ -1,10 +1,5 @@
 package com.renacer.renacer.fragrances.controllers;
 
-import java.lang.reflect.Array;
-import java.security.InvalidParameterException;
-import java.util.Optional;
-
-import org.hibernate.engine.jdbc.env.internal.LobCreationLogging_.logger;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,9 +9,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
-import com.renacer.renacer.fragrances.models.FragranceModel;
+import com.renacer.renacer.fragrances.models.FragranceModelInputDTO;
+import com.renacer.renacer.fragrances.models.FragranceModelOutputDTO;
 import com.renacer.renacer.fragrances.services.FragranceService;
 
 import jakarta.validation.Valid;
@@ -30,8 +28,8 @@ public class FragranceController {
     private final FragranceService fragranceService;
 
     @GetMapping("/")
-    public ResponseEntity<Iterable<FragranceModel>> getAllFragrance() {
-        Iterable<FragranceModel> fragrances = fragranceService.findAllFragrances();
+    public ResponseEntity<Iterable<FragranceModelOutputDTO>> getAllFragrance() {
+        Iterable<FragranceModelOutputDTO> fragrances = fragranceService.findAllFragrances();
         if(!fragrances.iterator().hasNext() ){
             return ResponseEntity.notFound().build();
         }
@@ -39,24 +37,20 @@ public class FragranceController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<FragranceModel> getFragrance(@PathVariable Integer id) {
-        Optional<FragranceModel> fragranceModel = fragranceService.findByIdFragrance(id);
-        if (!fragranceModel.isPresent()) {
-            return ResponseEntity.notFound().build();
-        }
-        return new ResponseEntity<>(fragranceModel.get(), HttpStatus.OK);
+    public ResponseEntity<FragranceModelOutputDTO> getFragrance(@PathVariable Integer id) {
+        FragranceModelOutputDTO fragranceModel = fragranceService.findByIdFragrance(id);
+        return new ResponseEntity<>(fragranceModel, HttpStatus.OK);
     }
 
     @PostMapping("/")
-    public ResponseEntity<FragranceModel> postFragrance(@RequestBody @Valid FragranceModel fragranceModel) {
-        FragranceModel fragranceModelSaved = fragranceService.saveFragrance(fragranceModel);
+    public ResponseEntity<FragranceModelOutputDTO> postFragrance(@RequestPart @Valid FragranceModelInputDTO fragranceModel, @RequestPart MultipartFile image) {
+        FragranceModelOutputDTO fragranceModelSaved = fragranceService.saveFragrance(fragranceModel, image);
         return new ResponseEntity<>(fragranceModelSaved, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<FragranceModel> putFragrance(@PathVariable Integer id,
-            @RequestBody FragranceModel fragranceModel) {
-        FragranceModel fragranceModelUpdated = fragranceService.updateFragrance(id, fragranceModel);
+    public ResponseEntity<FragranceModelOutputDTO> putFragrance(@PathVariable Integer id, @RequestBody @Valid FragranceModelOutputDTO fragranceModelOutputDTO) {
+        FragranceModelOutputDTO fragranceModelUpdated = fragranceService.updateFragrance(id, fragranceModelOutputDTO);
         return new ResponseEntity<>(fragranceModelUpdated, HttpStatus.OK);
     }
 

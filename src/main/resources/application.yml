@@ -12,5 +12,13 @@ spring:
         user:
             name: admin
             password: admin
+
 server:
   port: 3000
+
+cloudinary:
+    api:
+        key: 783623914242617
+        secret: 8bdhmX6tloUu5M2YaNnPkwf5ajw
+    cloud:
+        name: dwseaaok1

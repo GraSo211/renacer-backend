@@ -29,4 +29,5 @@ public class FragranceModel {
     @Size(min=2, max=500)
     String image;
     
+
 }
