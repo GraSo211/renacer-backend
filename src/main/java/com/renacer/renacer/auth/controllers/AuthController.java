@@ -9,7 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.renacer.renacer.auth.models.AuthModel;
 import com.renacer.renacer.auth.services.AuthService;
+import com.renacer.renacer.users.models.UserModelSignUpDTO;
 
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 
 @Controller
@@ -17,14 +19,21 @@ import lombok.AllArgsConstructor;
 @RequestMapping("/api/auth")
 public class AuthController {
     private final AuthService authService;
+
     @PostMapping("/login")
-    public ResponseEntity<Boolean> login(@RequestBody AuthModel auth) {
+    public ResponseEntity<String> login(@RequestBody AuthModel auth) {
         Boolean login = authService.logIn(auth.getUsername(), auth.getPassword());
         if (login) {
-            return new ResponseEntity<>(login, HttpStatus.OK);
+            return new ResponseEntity<>("", HttpStatus.OK);
         } else {
-            return new ResponseEntity<>(login, HttpStatus.UNAUTHORIZED);
+            return new ResponseEntity<>("", HttpStatus.UNAUTHORIZED);
         }
 
     }
+
+    @PostMapping("/signup")
+    public ResponseEntity<String> postUser(@RequestBody @Valid UserModelSignUpDTO userModelSignUpDTO) {
+        return new ResponseEntity<>(authService.signUp(userModelSignUpDTO), HttpStatus.CREATED);
+    }
+
 }

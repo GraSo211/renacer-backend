@@ -22,3 +22,8 @@ cloudinary:
         secret: 8bdhmX6tloUu5M2YaNnPkwf5ajw
     cloud:
         name: dwseaaok1
+
+application:
+    security:
+        jwt:
+            secret-key: grasosecretkeyextralargaparamatchearperosiguesinmatchearporloquelahacemosmaslargatodaviaparaversiconestocuela211

@@ -51,9 +51,6 @@ public class UserService {
 
 
 
-    public UserModelDTO signUp(UserModelDTO userModelDTO) {
-        return convertToUserModelDTO(userRepository.save(convertToUserModel(userModelDTO)));
-    }
 
 
 

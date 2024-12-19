@@ -7,7 +7,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -41,10 +40,7 @@ public class UserController {
 
     }
 
-    @PostMapping("/signup")
-    public ResponseEntity<UserModelDTO> postUser(@RequestBody @Valid UserModelDTO userModelDTO) {
-        return new ResponseEntity<>(userService.signUp(userModelDTO), HttpStatus.CREATED);
-    }
+
 
 
 
