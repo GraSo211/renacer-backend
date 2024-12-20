@@ -22,11 +22,11 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<String> login(@RequestBody AuthModel auth) {
-        Boolean login = authService.logIn(auth.getUsername(), auth.getPassword());
-        if (login) {
-            return new ResponseEntity<>("", HttpStatus.OK);
+        String login = authService.logIn(auth.getUsername(), auth.getPassword());
+        if (login != null) {
+            return new ResponseEntity<>(login, HttpStatus.OK);
         } else {
-            return new ResponseEntity<>("", HttpStatus.UNAUTHORIZED);
+            return new ResponseEntity<>("Incorrect Credentials.", HttpStatus.UNAUTHORIZED);
         }
 
     }
