@@ -20,19 +20,17 @@ public class AuthService {
 
     public Boolean logIn(String username, String password) {
         UserModelDTO userModelDTO = userService.findUserByUsername(username);
-        
+
         return true;
 
     }
 
     public String signUp(UserModelSignUpDTO userModelSignUpDTO) {
-        UserModel userCreated = userRepository.save(convertToUserModel(userModelSignUpDTO)) ;
+        UserModel userCreated = userRepository.save(convertToUserModel(userModelSignUpDTO));
         String token = jwtService.getToken(userCreated);
         return token;
+
     }
-
-
-
 
     public UserModel convertToUserModel(UserModelSignUpDTO userModelSignUpDTO) {
         UserModel userModel = new UserModel();
@@ -40,7 +38,6 @@ public class AuthService {
         userModel.setEmail(userModelSignUpDTO.getEmail());
         userModel.setPassword(userModelSignUpDTO.getPassword());
         userModel.setRole(userModelSignUpDTO.getRole());
-        System.out.print(userModel);
         return userModel;
     }
 
@@ -51,8 +48,6 @@ public class AuthService {
         userModelSignUpDTO.setPassword(userModel.getPassword());
         userModelSignUpDTO.setRole(userModel.getRole());
         return userModelSignUpDTO;
-
     }
-
 
 }

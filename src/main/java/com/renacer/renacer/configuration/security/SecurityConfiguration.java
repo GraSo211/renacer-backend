@@ -25,7 +25,8 @@ public class SecurityConfiguration {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(registry -> {
                     registry.requestMatchers("/api/auth/*").permitAll();
-                    registry.anyRequest().authenticated();
+                    registry.anyRequest().permitAll();
+
                 })
                 .sessionManagement(
                         sessionManager -> sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

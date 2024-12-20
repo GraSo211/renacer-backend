@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.cloudinary.Cloudinary;
+import com.renacer.renacer.error.exceptions.FileUploadException;
 
 @Service
 public class CloudinaryService {
@@ -22,7 +23,8 @@ public class CloudinaryService {
             final Map uploadResult = cloudinary.uploader().upload(file.getBytes(), params);
             return (String) uploadResult.get("url");
         } catch (Exception e) {
-            return "XDDDDD";
+            throw new FileUploadException(
+                    "Error uploading file: " + FileUploadUtil.getFileName(file.getOriginalFilename()));
         }
     }
 }
