@@ -33,5 +33,5 @@ build/
 .vscode/
 
 
-application.yml
-application.properties
+**/application.yml
+**/application.properties
