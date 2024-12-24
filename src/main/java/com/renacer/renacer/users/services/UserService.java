@@ -15,6 +15,7 @@ import com.renacer.renacer.error.exceptions.NotFoundException;
 import com.renacer.renacer.users.models.UserModel;
 import com.renacer.renacer.users.models.UserModelDTO;
 import com.renacer.renacer.users.repository.UserRepository;
+import com.renacer.renacer.util.JwtService;
 
 import lombok.AllArgsConstructor;
 
@@ -22,6 +23,7 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class UserService implements UserDetailsService {
     private final UserRepository userRepository;
+    private final JwtService jwtService;
 
     public Iterable<UserModelDTO> findAllUsers() {
         Iterable<UserModelDTO> usersModelDTO = StreamSupport.stream(userRepository.findAll().spliterator(), false)
@@ -40,9 +42,11 @@ public class UserService implements UserDetailsService {
         return user.map(this::convertToUserModelDTO).orElseThrow(() -> new NotFoundException("User", id.toString()));
     }
 
-    public UserModelDTO updateUser(UserModelDTO userModelDTO, UUID id) {
+    public UserModelDTO updateUser(UserModelDTO userModelDTO, UUID id, String token) {
         Optional<UserModel> userModelFound = userRepository.findById(id);
-        if (userModelFound.isPresent()) {
+        System.out.println(jwtService.getRolesFromToken(token));
+        if (userModelFound.isPresent() && (jwtService.getRolesFromToken(token).contains("ADMIN")
+                || jwtService.getUsernameFromToken(token).equals(userModelFound.get().getUsername()))) {
             UserModel userModel = userModelFound.get();
             userModel.setUsername(userModelDTO.getUsername());
             userModel.setEmail(userModelDTO.getEmail());

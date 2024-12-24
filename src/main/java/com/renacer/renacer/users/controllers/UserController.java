@@ -4,8 +4,6 @@ import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,12 +34,10 @@ public class UserController {
         return new ResponseEntity<>(userService.findUserByUsername(username), HttpStatus.OK);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<UserModelDTO> putUser(@PathVariable UUID id, @RequestBody @Valid UserModelDTO userModelDTO,
-            @AuthenticationPrincipal UserDetails userDetails) {
+    @PutMapping("/{id}/{token}")
+    public ResponseEntity<UserModelDTO> putUser(@PathVariable UUID id, @PathVariable String token, @RequestBody @Valid UserModelDTO userModelDTO) {
 
-        System.out.println("userDetails: " + userDetails);
-        return new ResponseEntity<>(userService.updateUser(userModelDTO, id), HttpStatus.OK);
+        return new ResponseEntity<>(userService.updateUser(userModelDTO, id, token), HttpStatus.OK);
 
     }
 
