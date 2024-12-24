@@ -24,31 +24,31 @@ public class SecurityConfiguration {
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
                 .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(registry -> {
+                .authorizeHttpRequests(request -> {
                     // AUTH
-                    registry.requestMatchers(HttpMethod.POST, "/api/auth/*").permitAll();
+                    request.requestMatchers(HttpMethod.POST, "/api/auth/*").permitAll();
 
                     // FRAGRANCES
-                    registry.requestMatchers(HttpMethod.GET, "/api/fragrances/").permitAll();
-                    registry.requestMatchers(HttpMethod.GET, "/api/fragrances/*").permitAll();
-                    registry.requestMatchers(HttpMethod.POST, "/api/fragrances/").hasRole("ADMIN");
-                    registry.requestMatchers(HttpMethod.PUT, "/api/fragrances/*").hasRole("ADMIN");
-                    registry.requestMatchers(HttpMethod.DELETE, "/api/fragrances/*").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.GET, "/api/fragrances/").permitAll();
+                    request.requestMatchers(HttpMethod.GET, "/api/fragrances/*").permitAll();
+                    request.requestMatchers(HttpMethod.POST, "/api/fragrances/").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.PUT, "/api/fragrances/*").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.DELETE, "/api/fragrances/*").hasRole("ADMIN");
 
                     // PRODUCTS
-                    registry.requestMatchers(HttpMethod.GET, "/api/products/").permitAll();
-                    registry.requestMatchers(HttpMethod.GET, "/api/products/*").permitAll();
-                    registry.requestMatchers(HttpMethod.POST, "/api/products/").hasRole("ADMIN");
-                    registry.requestMatchers(HttpMethod.PUT, "/api/products/*").hasRole("ADMIN");
-                    registry.requestMatchers(HttpMethod.DELETE, "/api/products/*").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.GET, "/api/products/").permitAll();
+                    request.requestMatchers(HttpMethod.GET, "/api/products/*").permitAll();
+                    request.requestMatchers(HttpMethod.POST, "/api/products/").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.PUT, "/api/products/*").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.DELETE, "/api/products/*").hasRole("ADMIN");
 
                     // USERS
-                    registry.requestMatchers(HttpMethod.GET, "/api/users/").hasRole("ADMIN");
-                    registry.requestMatchers(HttpMethod.GET, "/api/users/*").hasRole("ADMIN");
-                    registry.requestMatchers(HttpMethod.PUT, "/api/users/*").authenticated();
+                    request.requestMatchers(HttpMethod.GET, "/api/users/").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.GET, "/api/users/*").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.PUT, "/api/users/*").authenticated();
 
                     // Denegar cualquier otra solicitud no configurada
-                    registry.anyRequest().permitAll();
+                    request.anyRequest().denyAll();
                 })
                 .sessionManagement(
                         sessionManager -> sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

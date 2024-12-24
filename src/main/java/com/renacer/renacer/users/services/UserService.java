@@ -5,6 +5,10 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import com.renacer.renacer.error.exceptions.NotFoundException;
@@ -16,7 +20,7 @@ import lombok.AllArgsConstructor;
 
 @Service
 @AllArgsConstructor
-public class UserService {
+public class UserService implements UserDetailsService {
     private final UserRepository userRepository;
 
     public Iterable<UserModelDTO> findAllUsers() {
@@ -49,13 +53,9 @@ public class UserService {
         }
     }
 
-
-
-
-
-
     public UserModel convertToUserModel(UserModelDTO userModelDTO) {
         UserModel userModel = new UserModel();
+        userModel.setId(userModelDTO.getId());
         userModel.setUsername(userModelDTO.getUsername());
         userModel.setEmail(userModelDTO.getEmail());
         userModel.setPassword(userModelDTO.getPassword());
@@ -64,11 +64,20 @@ public class UserService {
 
     public UserModelDTO convertToUserModelDTO(UserModel userModel) {
         UserModelDTO userModelDTO = new UserModelDTO();
+        userModelDTO.setId(userModel.getId());
         userModelDTO.setUsername(userModel.getUsername());
         userModelDTO.setEmail(userModel.getEmail());
         userModelDTO.setPassword(userModel.getPassword());
         return userModelDTO;
 
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        UserModel user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new NotFoundException("User", username));
+        User userDetails = new User(user.getUsername(), user.getPassword(), user.getAuthorities());
+        return userDetails;
     }
 
 }

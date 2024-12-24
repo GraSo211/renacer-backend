@@ -45,7 +45,7 @@ public class AuthService {
         UserModel userModel = new UserModel();
         userModel.setUsername(userModelSignUpDTO.getUsername());
         userModel.setEmail(userModelSignUpDTO.getEmail());
-        userModel.setPassword( userModelSignUpDTO.getPassword());
+        userModel.setPassword(userModelSignUpDTO.getPassword());
         userModel.setRole(userModelSignUpDTO.getRole());
         return userModel;
     }
@@ -54,7 +54,7 @@ public class AuthService {
         UserModelSignUpDTO userModelSignUpDTO = new UserModelSignUpDTO();
         userModelSignUpDTO.setUsername(userModel.getUsername());
         userModelSignUpDTO.setEmail(userModel.getEmail());
-        userModelSignUpDTO.setPassword(userModel.getPassword() );
+        userModelSignUpDTO.setPassword(userModel.getPassword());
         userModelSignUpDTO.setRole(userModel.getRole());
         return userModelSignUpDTO;
     }
