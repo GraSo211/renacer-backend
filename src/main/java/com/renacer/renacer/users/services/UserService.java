@@ -49,11 +49,11 @@ public class UserService implements UserDetailsService {
         Optional<UserModel> userModelFound = userRepository.findById(id);
         if (userModelFound.isPresent()) {
             UserModel userModel = userModelFound.get();
-            userModel.setUsername(userModelDTO.getUsername());
-            userModel.setEmail(userModelDTO.getEmail());
-            userModel.setPassword(passwordEncoder.encode(userModelDTO.getPassword()));
             if (validateUserRolAdmin(token) || validateUserIdentity(userModel.getUsername(), token)) {
-                return convertToUserModelDTO(userModel);
+                userModel.setUsername(userModelDTO.getUsername());
+                userModel.setEmail(userModelDTO.getEmail());
+                userModel.setPassword(passwordEncoder.encode(userModelDTO.getPassword()));
+                return convertToUserModelDTO( userRepository.save(userModel) );
             } else {
                 throw new AccessDeniedException("You are not authorized to update this user");
             }
@@ -65,6 +65,8 @@ public class UserService implements UserDetailsService {
     }
 
     private Boolean validateUserIdentity(String username, String token) {
+
+        System.out.println("username: " + username + " and token:" + jwtService.getUsernameFromToken(token));
         return jwtService.getUsernameFromToken(token).equals(username);
 
     }

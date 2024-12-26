@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.renacer.renacer.users.models.UserModelDTO;
@@ -34,9 +35,11 @@ public class UserController {
         return new ResponseEntity<>(userService.findUserByUsername(username), HttpStatus.OK);
     }
 
-    @PutMapping("/{id}/{token}")
-    public ResponseEntity<UserModelDTO> putUser(@PathVariable UUID id, @PathVariable String token,
+    @PutMapping("/{id}")
+    public ResponseEntity<UserModelDTO> putUser(@PathVariable UUID id, @RequestHeader("Authorization") String authToken,
             @RequestBody @Valid UserModelDTO userModelDTO) {
+        String token = authToken.replace("Bearer ", "");
+        System.out.println("token: " + token);
         UserModelDTO userUpdated = userService.updateUser(userModelDTO, id, token);
 
         return new ResponseEntity<>(userUpdated, HttpStatus.OK);
