@@ -45,7 +45,7 @@ public class SecurityConfiguration {
                     // USERS
                     request.requestMatchers(HttpMethod.GET, "/api/users/").hasRole("ADMIN");
                     request.requestMatchers(HttpMethod.GET, "/api/users/*").hasRole("ADMIN");
-                    request.requestMatchers(HttpMethod.PUT, "/api/users/*").authenticated();
+                    request.requestMatchers(HttpMethod.PUT, "/api/users/**").authenticated();
 
                     // Denegar cualquier otra solicitud no configurada
                     request.anyRequest().denyAll();

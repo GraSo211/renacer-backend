@@ -35,9 +35,11 @@ public class UserController {
     }
 
     @PutMapping("/{id}/{token}")
-    public ResponseEntity<UserModelDTO> putUser(@PathVariable UUID id, @PathVariable String token, @RequestBody @Valid UserModelDTO userModelDTO) {
+    public ResponseEntity<UserModelDTO> putUser(@PathVariable UUID id, @PathVariable String token,
+            @RequestBody @Valid UserModelDTO userModelDTO) {
+        UserModelDTO userUpdated = userService.updateUser(userModelDTO, id, token);
 
-        return new ResponseEntity<>(userService.updateUser(userModelDTO, id, token), HttpStatus.OK);
+        return new ResponseEntity<>(userUpdated, HttpStatus.OK);
 
     }
 

@@ -5,10 +5,12 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.renacer.renacer.error.exceptions.NotFoundException;
@@ -24,6 +26,7 @@ import lombok.AllArgsConstructor;
 public class UserService implements UserDetailsService {
     private final UserRepository userRepository;
     private final JwtService jwtService;
+    private final PasswordEncoder passwordEncoder;
 
     public Iterable<UserModelDTO> findAllUsers() {
         Iterable<UserModelDTO> usersModelDTO = StreamSupport.stream(userRepository.findAll().spliterator(), false)
@@ -44,17 +47,32 @@ public class UserService implements UserDetailsService {
 
     public UserModelDTO updateUser(UserModelDTO userModelDTO, UUID id, String token) {
         Optional<UserModel> userModelFound = userRepository.findById(id);
-        System.out.println(jwtService.getRolesFromToken(token));
-        if (userModelFound.isPresent() && (jwtService.getRolesFromToken(token).contains("ADMIN")
-                || jwtService.getUsernameFromToken(token).equals(userModelFound.get().getUsername()))) {
+        if (userModelFound.isPresent()) {
             UserModel userModel = userModelFound.get();
             userModel.setUsername(userModelDTO.getUsername());
             userModel.setEmail(userModelDTO.getEmail());
-            userModel.setPassword(userModelDTO.getPassword());
-            return convertToUserModelDTO(userModel);
+            userModel.setPassword(passwordEncoder.encode(userModelDTO.getPassword()));
+            if (validateUserRolAdmin(token) || validateUserIdentity(userModel.getUsername(), token)) {
+                return convertToUserModelDTO(userModel);
+            } else {
+                throw new AccessDeniedException("You are not authorized to update this user");
+            }
+
         } else {
-            return null;
+            throw new NotFoundException("User", id.toString());
         }
+
+    }
+
+    private Boolean validateUserIdentity(String username, String token) {
+        return jwtService.getUsernameFromToken(token).equals(username);
+
+    }
+
+    private Boolean validateUserRolAdmin(String token) {
+
+        return jwtService.getRolesFromToken(token).contains("ADMIN");
+
     }
 
     public UserModel convertToUserModel(UserModelDTO userModelDTO) {
