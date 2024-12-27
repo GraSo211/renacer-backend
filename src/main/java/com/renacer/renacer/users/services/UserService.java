@@ -24,6 +24,7 @@ import lombok.AllArgsConstructor;
 @Service
 @AllArgsConstructor
 public class UserService implements UserDetailsService {
+    
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
@@ -65,10 +66,7 @@ public class UserService implements UserDetailsService {
     }
 
     private Boolean validateUserIdentity(String username, String token) {
-
-        System.out.println("username: " + username + " and token:" + jwtService.getUsernameFromToken(token));
         return jwtService.getUsernameFromToken(token).equals(username);
-
     }
 
     private Boolean validateUserRolAdmin(String token) {

@@ -39,7 +39,7 @@ public class UserController {
     public ResponseEntity<UserModelDTO> putUser(@PathVariable UUID id, @RequestHeader("Authorization") String authToken,
             @RequestBody @Valid UserModelDTO userModelDTO) {
         String token = authToken.replace("Bearer ", "");
-        System.out.println("token: " + token);
+
         UserModelDTO userUpdated = userService.updateUser(userModelDTO, id, token);
 
         return new ResponseEntity<>(userUpdated, HttpStatus.OK);

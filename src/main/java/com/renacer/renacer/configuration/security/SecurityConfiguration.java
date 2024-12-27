@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -22,8 +23,10 @@ public class SecurityConfiguration {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
+
         return httpSecurity
                 .csrf(csrf -> csrf.disable())
+
                 .authorizeHttpRequests(request -> {
                     // AUTH
                     request.requestMatchers(HttpMethod.POST, "/api/auth/*").permitAll();
@@ -48,8 +51,11 @@ public class SecurityConfiguration {
                     request.requestMatchers(HttpMethod.PUT, "/api/users/**").authenticated();
 
                     // Denegar cualquier otra solicitud no configurada
-                    request.anyRequest().denyAll();
+                    request.anyRequest().authenticated();
                 })
+
+                .oauth2ResourceServer(
+                        oauth2ResourceServerCustomizer -> oauth2ResourceServerCustomizer.jwt(Customizer.withDefaults()))
                 .sessionManagement(
                         sessionManager -> sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider)
@@ -58,4 +64,5 @@ public class SecurityConfiguration {
                 .build();
 
     }
+
 }

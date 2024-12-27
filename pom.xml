@@ -114,6 +114,10 @@
         </dependency>
 
 
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-client</artifactId>
+        </dependency>
     </dependencies>
 
     <build>
@@ -132,5 +136,6 @@
             </plugin>
         </plugins>
     </build>
+
 
 </project>
