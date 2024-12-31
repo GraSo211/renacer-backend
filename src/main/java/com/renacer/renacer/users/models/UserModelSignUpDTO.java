@@ -21,6 +21,5 @@ public class UserModelSignUpDTO {
     @Size(min = 5, max = 300, message = "Username between 5 and 300 caracters.")
     private String password;
 
-    private Role role;
 
 }

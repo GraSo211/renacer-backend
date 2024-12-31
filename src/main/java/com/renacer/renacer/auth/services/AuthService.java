@@ -7,10 +7,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.renacer.renacer.error.exceptions.NotFoundException;
+import com.renacer.renacer.users.models.Role;
 import com.renacer.renacer.users.models.UserModel;
 import com.renacer.renacer.users.models.UserModelSignUpDTO;
 import com.renacer.renacer.users.repository.UserRepository;
-import com.renacer.renacer.users.services.UserService;
 import com.renacer.renacer.util.JwtService;
 
 import lombok.AllArgsConstructor;
@@ -19,7 +19,6 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class AuthService {
     private final UserRepository userRepository;
-    private final UserService userService;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
@@ -35,7 +34,10 @@ public class AuthService {
 
     public String signUp(UserModelSignUpDTO userModelSignUpDTO) {
         userModelSignUpDTO.setPassword(passwordEncoder.encode(userModelSignUpDTO.getPassword()));
-        UserModel userCreated = userRepository.save(convertToUserModel(userModelSignUpDTO));
+        UserModel user = convertToUserModel(userModelSignUpDTO);
+        user.setRole(Role.USER);
+        user.setProvider("LOCAL");
+        UserModel userCreated = userRepository.save(user);
         String token = jwtService.getToken(userCreated);
         return token;
 
@@ -46,7 +48,6 @@ public class AuthService {
         userModel.setUsername(userModelSignUpDTO.getUsername());
         userModel.setEmail(userModelSignUpDTO.getEmail());
         userModel.setPassword(userModelSignUpDTO.getPassword());
-        userModel.setRole(userModelSignUpDTO.getRole());
         return userModel;
     }
 
@@ -55,7 +56,6 @@ public class AuthService {
         userModelSignUpDTO.setUsername(userModel.getUsername());
         userModelSignUpDTO.setEmail(userModel.getEmail());
         userModelSignUpDTO.setPassword(userModel.getPassword());
-        userModelSignUpDTO.setRole(userModel.getRole());
         return userModelSignUpDTO;
     }
 

@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 
 @Component
 @RequiredArgsConstructor
+
 public class ApplicationConfig {
 
     private final UserRepository UserRepository;

@@ -50,7 +50,7 @@ public class UserService implements UserDetailsService {
         Optional<UserModel> userModelFound = userRepository.findById(id);
         if (userModelFound.isPresent()) {
             UserModel userModel = userModelFound.get();
-            if (validateUserRolAdmin(token) || validateUserIdentity(userModel.getUsername(), token)) {
+            if ((validateUserRolAdmin(token) || validateUserIdentity(userModel.getUsername(), token)) && userModel.getProvider().equals("LOCAL")) {
                 userModel.setUsername(userModelDTO.getUsername());
                 userModel.setEmail(userModelDTO.getEmail());
                 userModel.setPassword(passwordEncoder.encode(userModelDTO.getPassword()));
