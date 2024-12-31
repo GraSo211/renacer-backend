@@ -4,8 +4,8 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import com.renacer.renacer.users.models.Role;
 import com.renacer.renacer.users.models.UserModel;
-import com.renacer.renacer.users.models.UserModelOauth;
 import com.renacer.renacer.users.models.UserModelSignUpOauthDTO;
 import com.renacer.renacer.users.repository.UserRepository;
 
@@ -18,8 +18,9 @@ public class OauthService {
     private final UserRepository userRepository;
 
     public Object saveUser(UserModelSignUpOauthDTO userModelSignUpOauthDTO) {
-        UserModelOauth userModel = convertToUserModel(userModelSignUpOauthDTO);
-        UserModelOauth userCreated = userRepository.save(UserModelOauth);
+        UserModel userModel = convertToUserModel(userModelSignUpOauthDTO);
+        userModel.setRole(Role.USER);
+        UserModel userCreated = userRepository.save(userModel);
         return userCreated;
 
     }
@@ -35,8 +36,8 @@ public class OauthService {
         
     }
 
-    public UserModelOauth convertToUserModel(UserModelSignUpOauthDTO userModelSignUpOauthDTO) {
-        UserModelOauth userModel = new UserModelOauth();
+    public UserModel convertToUserModel(UserModelSignUpOauthDTO userModelSignUpOauthDTO) {
+        UserModel userModel = new UserModel();
         userModel.setUsername(userModelSignUpOauthDTO.getUsername());
         userModel.setEmail(userModelSignUpOauthDTO.getEmail());
         userModel.setProvider(userModelSignUpOauthDTO.getProvider());

@@ -37,10 +37,9 @@ public class UserModel implements UserDetails {
 
     @Email
     @NotBlank(message = "Email is required.")
-    @Column(unique = true, nullable = false)
+    @Column(nullable = false)
     private String email;
 
-    @NotBlank(message = "Password is required.")
     private String password;
 
     @CreationTimestamp

@@ -22,7 +22,9 @@ public class SecurityConfiguration {
 
     private final AuthenticationProvider authenticationProvider;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
-    private final HandlerOidcUser handlerOidcUser;
+    private final CustomOAuth2UserService handlerOauthUser;
+    private final CustomAuthenticationSuccessHandler successHandler;
+
 
     @Bean
     @Order(0)
@@ -76,9 +78,11 @@ public class SecurityConfiguration {
 
                 .oauth2Login(oauth2LoginCustomizer -> oauth2LoginCustomizer
                         .userInfoEndpoint(userInfoEndpoint -> userInfoEndpoint
-                                .oidcUserService(handlerOidcUser)
-
-                        ))
+                                .userService(handlerOauthUser)
+                        )
+                        .successHandler(successHandler)
+                )
+                        
 
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
