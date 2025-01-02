@@ -35,7 +35,17 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
         UserProviderModel userProviderModel = new UserProviderModel();
         userProviderModel.setUser_id(userRegistered);
         userProviderModel.setProvider(infoClient.getClientName());
-        userProviderModel.setProvider_id(oauth2User.getAttribute("id"));
+        String providerId;
+        if (oauth2User.getAttribute("sub") != null) {
+            // Proveedor: Google
+            providerId = oauth2User.getAttribute("sub");
+        } else if (oauth2User.getAttribute("id") != null) {
+            // Proveedor: Facebook
+            providerId = oauth2User.getAttribute("id");
+        } else {
+            throw new IllegalArgumentException("No se pudo obtener el ID del usuario OAuth2");
+        }
+        userProviderModel.setProvider_id(providerId);
 
         // si NO existe el usuario
         if (userRegistered == null) {
@@ -53,7 +63,7 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
         } else if (!userRegistered.getProviders().contains(userProviderModel)) {
             // lo agregamos
             userRegistered.getProviders().add(userProviderModel);
-            oauthService.saveUser(oauthService.convertToUserModelSignUpOauthDTO(userRegistered));
+            oauthService.saveUserProvider(userProviderModel);
 
         }
         return oauth2User;

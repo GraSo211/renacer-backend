@@ -8,6 +8,7 @@ import com.renacer.renacer.users.models.Role;
 import com.renacer.renacer.users.models.UserModel;
 import com.renacer.renacer.users.models.UserModelSignUpOauthDTO;
 import com.renacer.renacer.users.models.UserProviderModel;
+import com.renacer.renacer.users.repository.UserProviderRepository;
 import com.renacer.renacer.users.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -17,14 +18,14 @@ import lombok.RequiredArgsConstructor;
 public class OauthService {
 
     private final UserRepository userRepository;
+    private final UserProviderRepository userProviderRepository;
 
-    public Object saveUser(UserModelSignUpOauthDTO userModelSignUpOauthDTO) {
+    public UserModel saveUser(UserModelSignUpOauthDTO userModelSignUpOauthDTO) {
 
         UserModel userModel = convertToUserModel(userModelSignUpOauthDTO);
         userModel.setRole(Role.USER);
         UserProviderModel userProviderModel = new UserProviderModel();
         userProviderModel.setUser_id(userModel);
-
 
         userModel.getProviders().add(userProviderModel);
 
@@ -33,7 +34,11 @@ public class OauthService {
 
     }
 
+    public UserProviderModel saveUserProvider(UserProviderModel userProviderModel) {
+        UserProviderModel userProviderModelCreated = userProviderRepository.save(userProviderModel);
+        return userProviderModelCreated;
 
+    }
 
     public UserModel findUserByEmail(String email) {
         Optional<UserModel> userModel = userRepository.findByEmail(email);
