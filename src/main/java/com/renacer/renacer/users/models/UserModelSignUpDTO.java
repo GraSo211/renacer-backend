@@ -7,7 +7,7 @@ import lombok.Data;
 
 @Data
 public class UserModelSignUpDTO {
-    
+
     @NotBlank(message = "Username is required.")
     @Size(min = 4, max = 30, message = "Username between 4 and 30 caracters.")
     private String username;
@@ -18,8 +18,7 @@ public class UserModelSignUpDTO {
     private String email;
 
     @NotBlank(message = "Password is required.")
-    @Size(min = 5, max = 300, message = "Username between 5 and 300 caracters.")
+    @Size(min = 5, max = 300, message = "Password between 5 and 300 caracters.")
     private String password;
-
 
 }

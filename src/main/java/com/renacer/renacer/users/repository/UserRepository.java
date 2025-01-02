@@ -8,8 +8,9 @@ import org.springframework.stereotype.Repository;
 
 import com.renacer.renacer.users.models.UserModel;
 
-
 @Repository
 public interface UserRepository extends CrudRepository<UserModel, UUID> {
     public Optional<UserModel> findByUsername(String username);
+
+    public Optional<UserModel> findByEmail(String email);
 }

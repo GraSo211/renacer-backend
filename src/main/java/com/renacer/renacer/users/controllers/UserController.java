@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.renacer.renacer.users.models.UserModelDTO;
+import com.renacer.renacer.users.models.UserModel;
 import com.renacer.renacer.users.services.UserService;
 
 import jakarta.validation.Valid;
@@ -25,25 +25,29 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping("/")
-    public ResponseEntity<Iterable<UserModelDTO>> getAllUsers() {
-        Iterable<UserModelDTO> users = userService.findAllUsers();
+    public ResponseEntity<Iterable<UserModel>> getAllUsers() {
+        Iterable<UserModel> users = userService.findAllUsers();
         return new ResponseEntity<>(users, HttpStatus.OK);
     }
 
     @GetMapping("/{username}")
-    public ResponseEntity<UserModelDTO> getUser(@PathVariable String username) {
+    public ResponseEntity<UserModel> getUser(@PathVariable String username) {
         return new ResponseEntity<>(userService.findUserByUsername(username), HttpStatus.OK);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<UserModelDTO> putUser(@PathVariable UUID id, @RequestHeader("Authorization") String authToken,
-            @RequestBody @Valid UserModelDTO userModelDTO) {
-        String token = authToken.replace("Bearer ", "");
-
-        UserModelDTO userUpdated = userService.updateUser(userModelDTO, id, token);
-
-        return new ResponseEntity<>(userUpdated, HttpStatus.OK);
-
-    }
+    /*
+     * @PutMapping("/{id}")
+     * public ResponseEntity<UserModel> putUser(@PathVariable UUID
+     * id, @RequestHeader("Authorization") String authToken,
+     * 
+     * @RequestBody @Valid UserModel userModel) {
+     * String token = authToken.replace("Bearer ", "");
+     * 
+     * UserModel userUpdated = userService.updateUser(userModel, id, token);
+     * 
+     * return new ResponseEntity<>(userUpdated, HttpStatus.OK);
+     * 
+     * }
+     */
 
 }

@@ -10,6 +10,7 @@ import com.renacer.renacer.error.exceptions.NotFoundException;
 import com.renacer.renacer.users.models.Role;
 import com.renacer.renacer.users.models.UserModel;
 import com.renacer.renacer.users.models.UserModelSignUpDTO;
+import com.renacer.renacer.users.models.UserProviderModel;
 import com.renacer.renacer.users.repository.UserRepository;
 import com.renacer.renacer.util.JwtService;
 
@@ -36,7 +37,11 @@ public class AuthService {
         userModelSignUpDTO.setPassword(passwordEncoder.encode(userModelSignUpDTO.getPassword()));
         UserModel user = convertToUserModel(userModelSignUpDTO);
         user.setRole(Role.USER);
-        user.setProvider("LOCAL");
+        UserProviderModel userProvider = new UserProviderModel();
+        userProvider.setUser_id(user);
+        userProvider.setProvider("LOCAL");
+
+        user.getProviders().add(userProvider);
         UserModel userCreated = userRepository.save(user);
         String token = jwtService.getToken(userCreated);
         return token;

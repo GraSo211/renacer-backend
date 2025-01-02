@@ -51,7 +51,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     }
                     filterChain.doFilter(request, response);
                 } catch (SignatureException ex) {
- 
                     throw ex;
                 }
 

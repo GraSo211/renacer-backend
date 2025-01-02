@@ -1,5 +1,6 @@
 package com.renacer.renacer.users.models;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -11,16 +12,20 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 @Data
@@ -28,19 +33,24 @@ import lombok.Data;
 @Table(name = "users")
 public class UserModel implements UserDetails {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
-    @NotBlank(message = "Username is required.")
-    @Column(unique = true, nullable = false)
-    private String username;
-
-    @Email
+    @Email(message = "Email not valid.")
     @NotBlank(message = "Email is required.")
     @Column(nullable = false)
     private String email;
 
+    @Size(min = 5, max = 300, message = "Password between 5 and 300 caracters.")
     private String password;
+
+    @NotBlank(message = "Username is required.")
+    @Column(unique = true, nullable = false)
+    @Size(min = 4, max = 30, message = "Username between 4 and 30 caracters.")
+    private String username;
+
+    @Enumerated(EnumType.STRING)
+    private Role role;
 
     @CreationTimestamp
     private Date created_at;
@@ -48,12 +58,8 @@ public class UserModel implements UserDetails {
     @UpdateTimestamp
     private Date updated_at;
 
-    @Enumerated(EnumType.STRING)
-    private Role role;
-
-    private String provider;
-
-    private String provider_id;
+    @OneToMany(mappedBy = "user_id", cascade = CascadeType.MERGE, orphanRemoval = false, fetch = FetchType.EAGER)
+    private List<UserProviderModel> providers = new ArrayList<>();
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
