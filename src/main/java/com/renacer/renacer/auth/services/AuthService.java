@@ -1,5 +1,7 @@
 package com.renacer.renacer.auth.services;
 
+import java.util.Optional;
+
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -39,11 +41,22 @@ public class AuthService {
         user.setRole(Role.USER);
         UserProviderModel userProvider = new UserProviderModel();
         userProvider.setUser_id(user);
-        userProvider.setProvider("LOCAL");
+        userProvider.setProvider("Local");
 
         user.getProviders().add(userProvider);
-        UserModel userCreated = userRepository.save(user);
+
+        Optional<UserModel> userFinded = userRepository.findByEmail(userModelSignUpDTO.getEmail()); 
+        UserModel userCreated = new UserModel();
+        if( !userFinded.isPresent() ){
+            userCreated = userRepository.save(user);
+        }else{
+            userCreated = userFinded.get();
+            userCreated.setPassword(userModelSignUpDTO.getPassword());
+
+        }
+        
         String token = jwtService.getToken(userCreated);
+        
         return token;
 
     }

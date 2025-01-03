@@ -57,10 +57,15 @@ public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
             userModelSignUpOauthDTO.setUsername(name);
             userModelSignUpOauthDTO.setEmail(email);
             userModelSignUpOauthDTO.getProviders().add(userProviderModel);
-            oauthService.saveUser(userModelSignUpOauthDTO);
+            UserModel newUser = oauthService.saveUser(userModelSignUpOauthDTO);
+            userProviderModel.setUser_id(newUser);
+
+            oauthService.saveUserProvider(userProviderModel);
 
             // si existe el usuario, buscamos si no tiene el provider actual registrado
-        } else if (!userRegistered.getProviders().contains(userProviderModel)) {
+        } else if (!userRegistered.getProviders().contains(userProviderModel)
+                || userRegistered.getProviders().isEmpty()) {
+
             // lo agregamos
             userRegistered.getProviders().add(userProviderModel);
             oauthService.saveUserProvider(userProviderModel);
