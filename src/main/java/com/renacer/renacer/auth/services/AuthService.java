@@ -46,7 +46,7 @@ public class AuthService {
         user.getProviders().add(userProvider);
 
         Optional<UserModel> userFinded = userRepository.findByEmail(userModelSignUpDTO.getEmail()); 
-        UserModel userCreated = new UserModel();
+        UserModel userCreated ;
         if( !userFinded.isPresent() ){
             userCreated = userRepository.save(user);
         }else{
