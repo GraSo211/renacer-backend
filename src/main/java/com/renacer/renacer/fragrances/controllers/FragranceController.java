@@ -29,7 +29,6 @@ public class FragranceController {
 
     private final FragranceService fragranceService;
 
-    
     @GetMapping("/")
     public ResponseEntity<Iterable<FragranceModel>> getAllFragrance() {
         Iterable<FragranceModel> fragrances = fragranceService.findAllFragrances();

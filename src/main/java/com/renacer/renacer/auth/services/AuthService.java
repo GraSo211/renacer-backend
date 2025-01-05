@@ -45,18 +45,18 @@ public class AuthService {
 
         user.getProviders().add(userProvider);
 
-        Optional<UserModel> userFinded = userRepository.findByEmail(userModelSignUpDTO.getEmail()); 
-        UserModel userCreated ;
-        if( !userFinded.isPresent() ){
+        Optional<UserModel> userFinded = userRepository.findByEmail(userModelSignUpDTO.getEmail());
+        UserModel userCreated;
+        if (!userFinded.isPresent()) {
             userCreated = userRepository.save(user);
-        }else{
+        } else {
             userCreated = userFinded.get();
             userCreated.setPassword(userModelSignUpDTO.getPassword());
 
         }
-        
+
         String token = jwtService.getToken(userCreated);
-        
+
         return token;
 
     }
