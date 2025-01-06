@@ -12,6 +12,7 @@ import com.renacer.renacer.auth.services.OauthService;
 import com.renacer.renacer.users.models.UserModel;
 import com.renacer.renacer.users.models.UserModelSignUpOauthDTO;
 import com.renacer.renacer.users.models.UserProviderModel;
+import com.renacer.renacer.util.JwtService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -19,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class CustomOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, OAuth2User> {
     private final OauthService oauthService;
+    
 
     @Override
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {

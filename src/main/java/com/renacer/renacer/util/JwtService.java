@@ -43,6 +43,14 @@ public class JwtService {
 
     }
 
+    public String getToken(String username) {
+        return Jwts.builder()
+                .subject(username)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 10)) // 10 horas
+                .signWith(getKey())
+                .compact();
+    }
 
     public String getUsernameFromToken(String token) {
         return getClaim(token, Claims::getSubject);
