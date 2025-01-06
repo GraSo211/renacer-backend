@@ -19,7 +19,7 @@ public class ProductModelInputDTO {
     @NotNull(message = "category is required")
     @NotBlank(message = "category is required")
     @Size(min = 2, max = 50, message = "category must be between 2 and 100 characters")
-    String category;
+    Category category;
 
 
     @NotNull(message = "price is required")
