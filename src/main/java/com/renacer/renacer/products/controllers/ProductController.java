@@ -48,7 +48,8 @@ public class ProductController {
     @PostMapping(value = "/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ProductModelOutputDTO> postProduct(
             @Valid @RequestPart ProductModelInputDTO productModel,
-            @RequestPart MultipartFile image) {
+            @RequestPart MultipartFile image
+            ) {
         return new ResponseEntity<>(productService.saveProduct(productModel, image), HttpStatus.CREATED);
     }
 

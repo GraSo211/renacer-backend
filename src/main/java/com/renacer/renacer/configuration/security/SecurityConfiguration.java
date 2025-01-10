@@ -10,6 +10,8 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -23,8 +25,8 @@ public class SecurityConfiguration {
 
     private final AuthenticationProvider authenticationProvider;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
-    private final CustomOAuth2UserService handlerOauthUser;
-    private final CustomAuthenticationSuccessHandler successHandler;
+
+
 
     @Bean
     @Order(0)
@@ -73,13 +75,8 @@ public class SecurityConfiguration {
                     request.requestMatchers(HttpMethod.PUT, "/api/users/**").authenticated();
 
                     // Denegar cualquier otra solicitud no configurada
-                    request.anyRequest().denyAll();
+                    request.anyRequest().authenticated();
                 })
-
-                .oauth2Login(oauth2LoginCustomizer -> oauth2LoginCustomizer
-                        .userInfoEndpoint(userInfoEndpoint -> userInfoEndpoint
-                                .userService(handlerOauthUser))
-                        .successHandler(successHandler))
 
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider)
@@ -88,6 +85,7 @@ public class SecurityConfiguration {
                 .build();
 
     }
+
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
