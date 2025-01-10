@@ -16,6 +16,7 @@ import lombok.AllArgsConstructor;
 
 @Controller
 @AllArgsConstructor
+
 @RequestMapping("/api/auth")
 public class AuthController {
     private final AuthService authService;
