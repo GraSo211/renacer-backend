@@ -18,7 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.renacer.renacer.products.Services.ProductService;
 import com.renacer.renacer.products.models.ProductModelInputDTO;
-import com.renacer.renacer.products.models.ProductModelOutputDTO;
+import com.renacer.renacer.products.models.ProductModel;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -32,19 +32,19 @@ public class ProductController {
     private final ProductService productService;
 
     @GetMapping("/")
-    public ResponseEntity<Iterable<ProductModelOutputDTO>> getAllProducts() {
+    public ResponseEntity<Iterable<ProductModel>> getAllProducts() {
 
         return new ResponseEntity<>(productService.findAllProducts(), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProductModelOutputDTO> getProductById(@PathVariable UUID id) {
+    public ResponseEntity<ProductModel> getProductById(@PathVariable UUID id) {
 
         return new ResponseEntity<>(productService.findProduct(id), HttpStatus.OK);
     }
 
     @PostMapping(value = "/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ProductModelOutputDTO> postProduct(
+    public ResponseEntity<ProductModel> postProduct(
             @Valid @RequestPart ProductModelInputDTO productModel,
             @RequestPart MultipartFile image
             ) {
@@ -52,9 +52,9 @@ public class ProductController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProductModelOutputDTO> putProduct(@PathVariable UUID id,
-            @Valid @RequestBody ProductModelOutputDTO productModel) {
-        ProductModelOutputDTO updatedProduct = productService.updateProduct(id, productModel);
+    public ResponseEntity<ProductModel> putProduct(@PathVariable UUID id,
+            @Valid @RequestBody ProductModel productModel) {
+        ProductModel updatedProduct = productService.updateProduct(id, productModel);
         if (updatedProduct != null) {
             return ResponseEntity.ok(updatedProduct);
         } else {

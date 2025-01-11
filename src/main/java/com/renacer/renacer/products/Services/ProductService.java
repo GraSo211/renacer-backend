@@ -11,7 +11,6 @@ import org.springframework.web.multipart.MultipartFile;
 import com.renacer.renacer.error.exceptions.NotFoundException;
 import com.renacer.renacer.products.models.ProductModel;
 import com.renacer.renacer.products.models.ProductModelInputDTO;
-import com.renacer.renacer.products.models.ProductModelOutputDTO;
 import com.renacer.renacer.products.repository.ProductRepository;
 import com.renacer.renacer.util.CloudinaryService;
 
@@ -24,32 +23,30 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CloudinaryService cloudinary;
 
-    public Iterable<ProductModelOutputDTO> findAllProducts() {
+    public Iterable<ProductModel> findAllProducts() {
         Iterable<ProductModel> productsModel = productRepository.findAll();
-        return StreamSupport.stream(productsModel.spliterator(), false).map(this::convertToProductModelDTO)
-                .collect(Collectors.toList());
+        return productsModel;
     }
 
-    public ProductModelOutputDTO findProduct(UUID id) {
+    public ProductModel findProduct(UUID id) {
         return productRepository.findById(id)
-                .map(this::convertToProductModelDTO)
                 .orElseThrow(() -> new NotFoundException("Product", id.toString()));
 
     }
 
-    public ProductModelOutputDTO saveProduct(ProductModelInputDTO productModelInputDTO, MultipartFile image) {
+    public ProductModel saveProduct(ProductModelInputDTO productModelInputDTO, MultipartFile image) {
         String url = cloudinary.uploadFile(image);
-        ProductModelOutputDTO productModelOutputDTO = new ProductModelOutputDTO();
-        productModelOutputDTO.setName(productModelInputDTO.getName());
-        productModelOutputDTO.setDescription(productModelInputDTO.getDescription());
-        productModelOutputDTO.setCategory(productModelInputDTO.getCategory());
-        productModelOutputDTO.setImage(url);
-        productModelOutputDTO.setPrice(productModelInputDTO.getPrice());
+        ProductModel ProductModel = new ProductModel();
+        ProductModel.setName(productModelInputDTO.getName());
+        ProductModel.setDescription(productModelInputDTO.getDescription());
+        ProductModel.setCategory(productModelInputDTO.getCategory());
+        ProductModel.setImage(url);
+        ProductModel.setPrice(productModelInputDTO.getPrice());
 
-        return convertToProductModelDTO(productRepository.save(convertToProductModel(productModelOutputDTO)));
+        return productRepository.save(ProductModel);
     }
 
-    public ProductModelOutputDTO updateProduct(UUID id, ProductModelOutputDTO productModelDTO) {
+    public ProductModel updateProduct(UUID id, ProductModel productModelDTO) {
         Optional<ProductModel> productModelFinded = productRepository.findById(id);
         if (productModelFinded.isPresent()) {
 
@@ -59,7 +56,7 @@ public class ProductService {
             product.setCategory(productModelDTO.getCategory());
             product.setImage(productModelDTO.getImage());
             product.setPrice(productModelDTO.getPrice());
-            return convertToProductModelDTO(productRepository.save(product));
+            return productRepository.save(product);
         } else {
             return null;
         }
@@ -70,25 +67,6 @@ public class ProductService {
         productRepository.deleteById(id);
     }
 
-    public ProductModel convertToProductModel(ProductModelOutputDTO productModelDTO) {
-        ProductModel productModel = new ProductModel();
-        productModel.setName(productModelDTO.getName());
-        productModel.setDescription(productModelDTO.getDescription());
-        productModel.setCategory(productModelDTO.getCategory());
-        productModel.setImage(productModelDTO.getImage());
 
-        productModel.setPrice(productModelDTO.getPrice());
-        return productModel;
-    }
-
-    public ProductModelOutputDTO convertToProductModelDTO(ProductModel productModel) {
-        ProductModelOutputDTO productModelDTO = new ProductModelOutputDTO();
-        productModelDTO.setName(productModel.getName());
-        productModelDTO.setDescription(productModel.getDescription());
-        productModelDTO.setCategory(productModel.getCategory());
-        productModelDTO.setImage(productModel.getImage());
-        productModelDTO.setPrice(productModel.getPrice());
-        return productModelDTO;
-    }
 
 }
