@@ -31,32 +31,37 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
+        try {
 
-                try {
-                    final String token = getTokenFromRequest(request);
-                    final String username;
-                    if (token == null) {
-                        filterChain.doFilter(request, response);
-                        return;
-                    }
-                    username = jwtService.getUsernameFromToken(token);
-                    if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                        UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-                        if (jwtService.isTokenValid(token, userDetails)) {
-                            UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(userDetails, null,
-                                    userDetails.getAuthorities());
-                            authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                            SecurityContextHolder.getContext().setAuthentication(authToken);
-                        }
-                    }
-                    filterChain.doFilter(request, response);
-                } catch (SignatureException ex) {
-                    throw ex;
+            final String token = getTokenFromRequest(request);
+            final String username;
+            
+            if (token == null) {
+                filterChain.doFilter(request, response);
+                return;
+            }
+            
+            username = jwtService.getUsernameFromToken(token);
+            
+            if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+
+                if (jwtService.isTokenValid(token, userDetails)) {
+                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(userDetails,
+                            null,
+                            userDetails.getAuthorities());
+                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
+            }
+            
+            filterChain.doFilter(request, response);
+        
+        } catch (SignatureException ex) {
+            throw ex;
+        }
 
     }
-
-
 
     private String getTokenFromRequest(HttpServletRequest request) {
         String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);

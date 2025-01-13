@@ -24,6 +24,9 @@ public class ApplicationConfig {
     public UserDetailsService userDetailsService() {
         return username -> UserRepository.findByUsername(username)
                 .orElseThrow(() -> new NotFoundException("User", username));
+
+
+                
     }
 
     @Bean
@@ -37,6 +40,6 @@ public class ApplicationConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder(); 
     }
 }
