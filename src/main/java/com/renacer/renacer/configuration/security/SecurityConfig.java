@@ -8,15 +8,22 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import com.renacer.renacer.error.exceptions.NotFoundException;
+import com.renacer.renacer.users.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,19 +31,23 @@ import lombok.RequiredArgsConstructor;
 @EnableWebSecurity
 @RequiredArgsConstructor
 
-public class SecurityConfiguration {
+public class SecurityConfig {
 
     private final AuthenticationProvider authenticationProvider;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
-
+    private final UserRepository userRepository;
     @Bean
     @Order(0)
     public SecurityFilterChain securityFilterChainPublic(HttpSecurity httpSecurity) throws Exception {
 
         return httpSecurity
-                .csrf(csrf -> csrf.disable())
-
+        .csrf(csrf -> csrf.disable())
+        .cors(Customizer.withDefaults())
+        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authenticationProvider(authenticationProvider)
+        .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(request -> {
+
                     // PUBLIC ENDPOINTS
                     // AUTH
                     request.requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll();
@@ -66,6 +77,7 @@ public class SecurityConfiguration {
                     request.requestMatchers(HttpMethod.DELETE, "/api/fragrances/*").hasRole("ADMIN");
 
                     // PRODUCTS
+
                     request.requestMatchers(HttpMethod.POST, "/api/products/").hasRole("ADMIN");
                     request.requestMatchers(HttpMethod.PUT, "/api/products/*").hasRole("ADMIN");
                     request.requestMatchers(HttpMethod.DELETE, "/api/products/*").hasRole("ADMIN");
@@ -78,22 +90,35 @@ public class SecurityConfiguration {
                     // Denegar cualquier otra solicitud no configurada
                     request.anyRequest().authenticated();
                 })
-                .securityMatcher("/api/auth/**", "/api/products/**", "/api/fragrances/**")
-                .cors(Customizer.withDefaults())
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authenticationProvider(authenticationProvider)
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+
                 .build();
 
     }
-
-
-  
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
             throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
+    }
+
+    @Bean
+    public AuthenticationProvider authenticationProvider() {
+        DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider();
+        authenticationProvider.setUserDetailsService(userDetailsService());
+        authenticationProvider.setPasswordEncoder(passwordEncoder());
+        return authenticationProvider;
+    }
+
+    @Bean
+    public UserDetailsService userDetailsService() {
+        return username -> userRepository.findByUsername(username)
+                .orElseThrow(() -> new NotFoundException("User", username));
+    
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 
     @Bean
