@@ -3,27 +3,19 @@ package com.renacer.renacer.users.services;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.renacer.renacer.error.exceptions.NotFoundException;
 import com.renacer.renacer.users.models.UserModel;
 import com.renacer.renacer.users.repository.UserRepository;
-import com.renacer.renacer.util.JwtService;
 
 import lombok.AllArgsConstructor;
 
 @Service
 @AllArgsConstructor
-public class UserService implements UserDetailsService {
+public class UserService{
 
     private final UserRepository userRepository;
-    private final JwtService jwtService;
-    private final PasswordEncoder passwordEncoder;
 
     public Iterable<UserModel> findAllUsers() {
         return userRepository.findAll();
@@ -65,20 +57,7 @@ public class UserService implements UserDetailsService {
      * }
      */
 
-    private Boolean validateUserIdentity(String username, String token) {
-        return jwtService.getUsernameFromToken(token).equals(username);
-    }
 
-    private Boolean validateUserRolAdmin(String token) {
-        return jwtService.getRolesFromToken(token).contains("ADMIN");
-    }
 
-    @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        UserModel user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new NotFoundException("User", username));
-        User userDetails = new User(user.getUsername(), user.getPassword(), user.getAuthorities());
-        return userDetails;
-    }
 
 }

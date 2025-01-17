@@ -8,13 +8,14 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.renacer.renacer.configuration.security.JwtUtil;
 import com.renacer.renacer.error.exceptions.NotFoundException;
 import com.renacer.renacer.users.models.Role;
 import com.renacer.renacer.users.models.UserModel;
 import com.renacer.renacer.users.models.UserModelSignUpDTO;
 import com.renacer.renacer.users.models.UserProviderModel;
 import com.renacer.renacer.users.repository.UserRepository;
-import com.renacer.renacer.util.JwtService;
+
 
 import lombok.AllArgsConstructor;
 
@@ -22,7 +23,7 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class AuthService {
     private final UserRepository userRepository;
-    private final JwtService jwtService;
+    private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
 
@@ -30,9 +31,9 @@ public class AuthService {
         authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
         UserDetails user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new NotFoundException("User", username));
-        String token = jwtService.getToken(user);
-        return token;
-
+        //String token = jwtUtil.createToken(user);
+        //return token;
+        return "";
     }
 
     public String signUp(UserModelSignUpDTO userModelSignUpDTO) {
@@ -55,9 +56,9 @@ public class AuthService {
 
         }
 
-        String token = jwtService.getToken(userCreated);
-
-        return token;
+        //String token = jwtService.getToken(userCreated);
+        //return token;
+        return "";
 
     }
 

@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -14,16 +13,14 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import com.renacer.renacer.error.exceptions.NotFoundException;
-import com.renacer.renacer.users.repository.UserRepository;
+import com.renacer.renacer.users.services.UserDetailServiceImpl;
 
 import lombok.RequiredArgsConstructor;
 
@@ -34,65 +31,45 @@ import lombok.RequiredArgsConstructor;
 public class SecurityConfig {
 
     private final AuthenticationProvider authenticationProvider;
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
-    private final UserRepository userRepository;
+
     @Bean
-    @Order(0)
-    public SecurityFilterChain securityFilterChainPublic(HttpSecurity httpSecurity) throws Exception {
-
+    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
-        .csrf(csrf -> csrf.disable())
-        .cors(Customizer.withDefaults())
-        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authenticationProvider(authenticationProvider)
-        .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                // Deshabilitar CSRF porque usamos JWT
+                .csrf(csrf -> csrf.disable())
+                // Configuración de autorización
                 .authorizeHttpRequests(request -> {
-
-                    // PUBLIC ENDPOINTS
-                    // AUTH
+                    // Endpoints públicos
                     request.requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll();
-                    // PRODUCTS
                     request.requestMatchers(HttpMethod.GET, "/api/products/**").permitAll();
-                    // FRAGRANCES
                     request.requestMatchers(HttpMethod.GET, "/api/fragrances/**").permitAll();
 
-                })
-                .securityMatcher("/api/auth/**", "/api/products/**", "/api/fragrances/**")
-
-                .build();
-
-    }
-
-    @Bean
-    @Order(1)
-    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
-
-        return httpSecurity
-
-                .authorizeHttpRequests(request -> {
-
-                    // FRAGRANCES
+                    // Endpoints protegidos
+                    // Fragrances
                     request.requestMatchers(HttpMethod.POST, "/api/fragrances/").hasRole("ADMIN");
                     request.requestMatchers(HttpMethod.PUT, "/api/fragrances/*").hasRole("ADMIN");
                     request.requestMatchers(HttpMethod.DELETE, "/api/fragrances/*").hasRole("ADMIN");
 
-                    // PRODUCTS
-
+                    // Products
                     request.requestMatchers(HttpMethod.POST, "/api/products/").hasRole("ADMIN");
                     request.requestMatchers(HttpMethod.PUT, "/api/products/*").hasRole("ADMIN");
                     request.requestMatchers(HttpMethod.DELETE, "/api/products/*").hasRole("ADMIN");
 
-                    // USERS
+                    // Users
                     request.requestMatchers(HttpMethod.GET, "/api/users/").hasRole("ADMIN");
                     request.requestMatchers(HttpMethod.GET, "/api/users/*").hasRole("ADMIN");
                     request.requestMatchers(HttpMethod.PUT, "/api/users/**").authenticated();
 
-                    // Denegar cualquier otra solicitud no configurada
+                    // Cualquier otro endpoint debe estar autenticado
                     request.anyRequest().authenticated();
                 })
-
+                // Configuración general de seguridad
+                .cors(Customizer.withDefaults())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authenticationProvider(authenticationProvider)
+                // .addFilterBefore(jwtAuthenticationFilter,
+                // UsernamePasswordAuthenticationFilter.class)
                 .build();
-
     }
 
     @Bean
@@ -102,18 +79,11 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationProvider authenticationProvider() {
+    public AuthenticationProvider authenticationProvider(UserDetailServiceImpl userDetailServiceImpl) {
         DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider();
-        authenticationProvider.setUserDetailsService(userDetailsService());
+        authenticationProvider.setUserDetailsService(userDetailServiceImpl);
         authenticationProvider.setPasswordEncoder(passwordEncoder());
         return authenticationProvider;
-    }
-
-    @Bean
-    public UserDetailsService userDetailsService() {
-        return username -> userRepository.findByUsername(username)
-                .orElseThrow(() -> new NotFoundException("User", username));
-    
     }
 
     @Bean
