@@ -8,7 +8,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.renacer.renacer.configuration.security.JwtUtil;
+import com.renacer.renacer.configuration.security.JwtUtils;
 import com.renacer.renacer.error.exceptions.NotFoundException;
 import com.renacer.renacer.users.models.Role;
 import com.renacer.renacer.users.models.UserModel;
@@ -23,7 +23,7 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class AuthService {
     private final UserRepository userRepository;
-    private final JwtUtil jwtUtil;
+    private final JwtUtils jwtUtil;
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
 

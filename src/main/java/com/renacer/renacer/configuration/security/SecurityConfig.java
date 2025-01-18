@@ -16,6 +16,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -31,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 public class SecurityConfig {
 
     private final AuthenticationProvider authenticationProvider;
+    private final JwtUtils jwtUtils;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
@@ -44,21 +46,7 @@ public class SecurityConfig {
                     request.requestMatchers(HttpMethod.GET, "/api/products/**").permitAll();
                     request.requestMatchers(HttpMethod.GET, "/api/fragrances/**").permitAll();
 
-                    // Endpoints protegidos
-                    // Fragrances
-                    request.requestMatchers(HttpMethod.POST, "/api/fragrances/").hasRole("ADMIN");
-                    request.requestMatchers(HttpMethod.PUT, "/api/fragrances/*").hasRole("ADMIN");
-                    request.requestMatchers(HttpMethod.DELETE, "/api/fragrances/*").hasRole("ADMIN");
 
-                    // Products
-                    request.requestMatchers(HttpMethod.POST, "/api/products/").hasRole("ADMIN");
-                    request.requestMatchers(HttpMethod.PUT, "/api/products/*").hasRole("ADMIN");
-                    request.requestMatchers(HttpMethod.DELETE, "/api/products/*").hasRole("ADMIN");
-
-                    // Users
-                    request.requestMatchers(HttpMethod.GET, "/api/users/").hasRole("ADMIN");
-                    request.requestMatchers(HttpMethod.GET, "/api/users/*").hasRole("ADMIN");
-                    request.requestMatchers(HttpMethod.PUT, "/api/users/**").authenticated();
 
                     // Cualquier otro endpoint debe estar autenticado
                     request.anyRequest().authenticated();
@@ -67,8 +55,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider)
-                // .addFilterBefore(jwtAuthenticationFilter,
-                // UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new JwtTokenValidator(jwtUtils), BasicAuthenticationFilter.class)
                 .build();
     }
 
@@ -78,18 +65,6 @@ public class SecurityConfig {
         return authenticationConfiguration.getAuthenticationManager();
     }
 
-    @Bean
-    public AuthenticationProvider authenticationProvider(UserDetailServiceImpl userDetailServiceImpl) {
-        DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider();
-        authenticationProvider.setUserDetailsService(userDetailServiceImpl);
-        authenticationProvider.setPasswordEncoder(passwordEncoder());
-        return authenticationProvider;
-    }
-
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
 
     @Bean
     public UrlBasedCorsConfigurationSource corsConfigurationSource() {

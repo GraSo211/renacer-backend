@@ -3,15 +3,25 @@ package com.renacer.renacer.users.services;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.renacer.renacer.auth.models.AuthModel;
+import com.renacer.renacer.auth.models.AuthResponse;
+import com.renacer.renacer.configuration.security.JwtUtils;
 import com.renacer.renacer.error.exceptions.NotFoundException;
+import com.renacer.renacer.users.models.Role;
 import com.renacer.renacer.users.models.UserModel;
+import com.renacer.renacer.users.models.UserModelSignUpDTO;
 import com.renacer.renacer.users.repository.UserRepository;
 
 import lombok.AllArgsConstructor;
@@ -21,6 +31,8 @@ import lombok.AllArgsConstructor;
 public class UserDetailServiceImpl implements UserDetailsService {
 
     private UserRepository userRepository;
+    private PasswordEncoder passwordEncoder;
+    private JwtUtils jwtUtils;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -32,6 +44,39 @@ public class UserDetailServiceImpl implements UserDetailsService {
         authorityList.add(role);
 
         return new User(userModel.getUsername(), userModel.getPassword(), authorityList);
+    }
+
+    public AuthResponse loginUser(AuthModel authModel) {
+        String username = authModel.username();
+        String password = authModel.password();
+
+        Authentication authentication = this.authenticate(username, password);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        String accessToken = jwtUtils.createToken(authentication);
+
+        AuthResponse authResponse = new AuthResponse(username, "User loged successfuly", accessToken, true);
+        return authResponse;
+    }
+
+    public Authentication authenticate(String username, String password) {
+        UserDetails userDetails = this.loadUserByUsername(username);
+        if (userDetails == null) {
+            throw new BadCredentialsException("Invalid Username or password");
+        }
+        if (passwordEncoder.matches(password, userDetails.getPassword())) {
+            throw new BadCredentialsException("Invalid Username or password");
+
+        }
+        return new UsernamePasswordAuthenticationToken(username, password, userDetails.getAuthorities());
+    }
+
+    public UserModel signUp(UserModelSignUpDTO userModelSignUpDTO) {
+        UserModel userModel = new UserModel();
+        userModel.setEmail(userModelSignUpDTO.getEmail());
+        userModel.setUsername(userModelSignUpDTO.getUsername());
+        userModel.setPassword(passwordEncoder.encode(userModelSignUpDTO.getPassword()));
+        userModel.setRole(Role.USER);
+        return userRepository.save(userModel);
     }
 
 }

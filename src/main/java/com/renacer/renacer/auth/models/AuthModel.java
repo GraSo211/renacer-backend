@@ -1,13 +1,8 @@
 package com.renacer.renacer.auth.models;
 
 import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
 
-@Data
-public class AuthModel {
+public record AuthModel(@NotBlank(message = "Username is required.") String username,
+        @NotBlank(message = "Password is required.") String password) {
 
-    @NotBlank(message="Username is required.")
-    private String username;
-    @NotBlank(message="Password is required.")
-    private String password;
 }
