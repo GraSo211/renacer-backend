@@ -7,21 +7,15 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
-
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import com.renacer.renacer.users.services.UserDetailServiceImpl;
 
 import lombok.RequiredArgsConstructor;
 
@@ -45,8 +39,21 @@ public class SecurityConfig {
                     request.requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll();
                     request.requestMatchers(HttpMethod.GET, "/api/products/**").permitAll();
                     request.requestMatchers(HttpMethod.GET, "/api/fragrances/**").permitAll();
+                    // Endpoints protegidos
+                    // Fragrances
+                    request.requestMatchers(HttpMethod.POST, "/api/fragrances/").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.PUT, "/api/fragrances/").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.DELETE, "/api/fragrances/").hasRole("ADMIN");
 
+                    // Products
+                    request.requestMatchers(HttpMethod.POST, "/api/products/").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.PUT, "/api/products/").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.DELETE, "/api/products/").hasRole("ADMIN");
 
+                    // Users
+                    request.requestMatchers(HttpMethod.GET, "/api/users/").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.GET, "/api/users/*").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.PUT, "/api/users/**").authenticated();
 
                     // Cualquier otro endpoint debe estar autenticado
                     request.anyRequest().authenticated();
@@ -64,7 +71,6 @@ public class SecurityConfig {
             throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
     }
-
 
     @Bean
     public UrlBasedCorsConfigurationSource corsConfigurationSource() {

@@ -63,7 +63,7 @@ public class UserDetailServiceImpl implements UserDetailsService {
         if (userDetails == null) {
             throw new BadCredentialsException("Invalid Username or password");
         }
-        if (passwordEncoder.matches(password, userDetails.getPassword())) {
+        if (!passwordEncoder.matches(password, userDetails.getPassword())) {
             throw new BadCredentialsException("Invalid Username or password");
 
         }
