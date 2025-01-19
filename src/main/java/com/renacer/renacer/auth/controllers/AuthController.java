@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.renacer.renacer.auth.models.AuthModel;
 import com.renacer.renacer.auth.models.AuthResponse;
-import com.renacer.renacer.users.models.UserModel;
+
 import com.renacer.renacer.users.models.UserModelSignUpDTO;
 import com.renacer.renacer.users.services.UserDetailServiceImpl;
 
@@ -33,7 +33,7 @@ public class AuthController {
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<UserModel> postUser(@RequestBody @Valid UserModelSignUpDTO userModelSignUpDTO) {
+    public ResponseEntity<AuthResponse> postUser(@RequestBody @Valid UserModelSignUpDTO userModelSignUpDTO) {
         return new ResponseEntity<>(this.userDetailServiceImpl.signUp(userModelSignUpDTO), HttpStatus.CREATED);
     }
 

@@ -54,7 +54,7 @@ public class UserDetailServiceImpl implements UserDetailsService {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         String accessToken = jwtUtils.createToken(authentication);
 
-        AuthResponse authResponse = new AuthResponse(username, "User loged successfuly", accessToken, true);
+        AuthResponse authResponse = new AuthResponse(username, "User loged successfuly.", accessToken, true);
         return authResponse;
     }
 
@@ -70,13 +70,19 @@ public class UserDetailServiceImpl implements UserDetailsService {
         return new UsernamePasswordAuthenticationToken(username, password, userDetails.getAuthorities());
     }
 
-    public UserModel signUp(UserModelSignUpDTO userModelSignUpDTO) {
+    public AuthResponse signUp(UserModelSignUpDTO userModelSignUpDTO) {
         UserModel userModel = new UserModel();
         userModel.setEmail(userModelSignUpDTO.getEmail());
         userModel.setUsername(userModelSignUpDTO.getUsername());
         userModel.setPassword(passwordEncoder.encode(userModelSignUpDTO.getPassword()));
         userModel.setRole(Role.USER);
-        return userRepository.save(userModel);
+
+        UserModel userCreated = userRepository.save(userModel);
+
+        Authentication authentication = new UsernamePasswordAuthenticationToken(userCreated.getUsername(),null, userCreated.getAuthorities());
+        String accessToken = jwtUtils.createToken(authentication);
+        AuthResponse authResponse = new AuthResponse(userCreated.getUsername() , "User registered Succesfuly.", accessToken, true);
+        return authResponse;
     }
 
 }
