@@ -60,6 +60,8 @@ public class SecurityConfig {
                 })
                 // Configuración general de seguridad
                 .cors(Customizer.withDefaults())
+                .httpBasic(basic -> basic.disable())
+                .formLogin(page -> page.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(new JwtTokenValidator(jwtUtils), BasicAuthenticationFilter.class)
