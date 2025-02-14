@@ -2,8 +2,6 @@ package com.renacer.renacer.products.Services;
 
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,6 +29,12 @@ public class ProductService {
     public ProductModel findProduct(UUID id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Product", id.toString()));
+
+    }
+
+    public ProductModel findProductByName(String name) {
+        return productRepository.findByName(name)
+                .orElseThrow(() -> new NotFoundException("Product", name));
 
     }
 
@@ -66,7 +70,5 @@ public class ProductService {
     public void deleteProduct(UUID id) {
         productRepository.deleteById(id);
     }
-
-
 
 }

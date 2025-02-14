@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.renacer.renacer.products.Services.ProductService;
-import com.renacer.renacer.products.models.ProductModelInputDTO;
 import com.renacer.renacer.products.models.ProductModel;
+import com.renacer.renacer.products.models.ProductModelInputDTO;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -42,6 +42,14 @@ public class ProductController {
 
         return new ResponseEntity<>(productService.findProduct(id), HttpStatus.OK);
     }
+
+
+    @GetMapping("/{name}")
+    public ResponseEntity<ProductModel> getProductByName(@PathVariable String name) {
+
+        return new ResponseEntity<>(productService.findProductByName(name), HttpStatus.OK);
+    }
+
 
     @PostMapping(value = "/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ProductModel> postProduct(
