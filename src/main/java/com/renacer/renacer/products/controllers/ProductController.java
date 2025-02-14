@@ -37,14 +37,14 @@ public class ProductController {
         return new ResponseEntity<>(productService.findAllProducts(), HttpStatus.OK);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/id/{id}")
     public ResponseEntity<ProductModel> getProductById(@PathVariable UUID id) {
 
         return new ResponseEntity<>(productService.findProduct(id), HttpStatus.OK);
     }
 
 
-    @GetMapping("/{name}")
+    @GetMapping("/name/{name}")
     public ResponseEntity<ProductModel> getProductByName(@PathVariable String name) {
 
         return new ResponseEntity<>(productService.findProductByName(name), HttpStatus.OK);
