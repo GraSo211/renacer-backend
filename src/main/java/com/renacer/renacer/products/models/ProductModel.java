@@ -1,6 +1,7 @@
 package com.renacer.renacer.products.models;
 
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 import org.hibernate.annotations.CreationTimestamp;
@@ -40,10 +41,7 @@ public class ProductModel {
     @Enumerated(EnumType.STRING)
     private Category category;
 
-    @NotNull(message = "image is required")
-    @NotBlank(message = "image is required")
-    @Size(min = 2, max = 500, message = "image must be between 2 and 500 characters")
-    private String image;
+    private List<String> images;
 
     @NotNull(message = "price is required")
     @Positive(message = "price must be greater than zero")

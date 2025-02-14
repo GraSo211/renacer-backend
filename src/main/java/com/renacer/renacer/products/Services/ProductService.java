@@ -1,5 +1,8 @@
 package com.renacer.renacer.products.Services;
 
+import java.lang.reflect.Array;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -38,13 +41,20 @@ public class ProductService {
 
     }
 
-    public ProductModel saveProduct(ProductModelInputDTO productModelInputDTO, MultipartFile image) {
-        String url = cloudinary.uploadFile(image);
+    public ProductModel saveProduct(ProductModelInputDTO productModelInputDTO, List<MultipartFile> images) {
+
+        List<String> arrayImage = new ArrayList<>();
+        for(int i=0; i< images.size();i++ ){
+            String url = cloudinary.uploadFile(images.get(i));
+            arrayImage.add(url);
+        }
+
+        
         ProductModel ProductModel = new ProductModel();
         ProductModel.setName(productModelInputDTO.getName());
         ProductModel.setDescription(productModelInputDTO.getDescription());
         ProductModel.setCategory(productModelInputDTO.getCategory());
-        ProductModel.setImage(url);
+        ProductModel.setImages(arrayImage);
         ProductModel.setPrice(productModelInputDTO.getPrice());
 
         return productRepository.save(ProductModel);
@@ -58,7 +68,7 @@ public class ProductService {
             product.setName(productModelDTO.getName());
             product.setDescription(productModelDTO.getDescription());
             product.setCategory(productModelDTO.getCategory());
-            product.setImage(productModelDTO.getImage());
+            product.setImages(productModelDTO.getImages());
             product.setPrice(productModelDTO.getPrice());
             return productRepository.save(product);
         } else {

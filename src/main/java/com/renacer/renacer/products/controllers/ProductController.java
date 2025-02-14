@@ -1,5 +1,6 @@
 package com.renacer.renacer.products.controllers;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -54,9 +55,9 @@ public class ProductController {
     @PostMapping(value = "/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ProductModel> postProduct(
             @Valid @RequestPart ProductModelInputDTO productModel,
-            @RequestPart MultipartFile image
+            @RequestPart List<MultipartFile> images
             ) {
-        return new ResponseEntity<>(productService.saveProduct(productModel, image), HttpStatus.CREATED);
+        return new ResponseEntity<>(productService.saveProduct(productModel, images), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
