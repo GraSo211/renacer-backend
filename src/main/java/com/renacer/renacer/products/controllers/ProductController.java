@@ -3,6 +3,7 @@ package com.renacer.renacer.products.controllers;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -32,10 +33,17 @@ import lombok.extern.slf4j.Slf4j;
 public class ProductController {
     private final ProductService productService;
 
-    @GetMapping("/")
-    public ResponseEntity<Iterable<ProductModel>> getAllProducts() {
+    /*
+     * @GetMapping("/")
+     * public ResponseEntity<Iterable<ProductModel>> getAllProducts() {
+     * 
+     * return new ResponseEntity<>(productService.findAllProducts(), HttpStatus.OK);
+     * }
+     */
 
-        return new ResponseEntity<>(productService.findAllProducts(), HttpStatus.OK);
+    @GetMapping("/")
+    public ResponseEntity<Iterable<ProductModel>> getAllProducts(Pageable pageable) {
+        return ResponseEntity.ok(productService.findAllProductsPaginated(pageable));
     }
 
     @GetMapping("/id/{id}")
@@ -44,19 +52,16 @@ public class ProductController {
         return new ResponseEntity<>(productService.findProduct(id), HttpStatus.OK);
     }
 
-
     @GetMapping("/name/{name}")
     public ResponseEntity<ProductModel> getProductByName(@PathVariable String name) {
 
         return new ResponseEntity<>(productService.findProductByName(name), HttpStatus.OK);
     }
 
-
     @PostMapping(value = "/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ProductModel> postProduct(
             @Valid @RequestPart ProductModelInputDTO productModel,
-            @RequestPart List<MultipartFile> images
-            ) {
+            @RequestPart List<MultipartFile> images) {
         return new ResponseEntity<>(productService.saveProduct(productModel, images), HttpStatus.CREATED);
     }
 

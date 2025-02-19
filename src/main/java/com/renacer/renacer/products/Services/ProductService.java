@@ -1,11 +1,11 @@
 package com.renacer.renacer.products.Services;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -29,6 +29,11 @@ public class ProductService {
         return productsModel;
     }
 
+    public Iterable<ProductModel> findAllProductsPaginated(Pageable pageable) {
+        Iterable<ProductModel> productsModel = productRepository.findAllProductsPaginated(pageable);
+        return productsModel;
+    }
+
     public ProductModel findProduct(UUID id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Product", id.toString()));
@@ -44,12 +49,11 @@ public class ProductService {
     public ProductModel saveProduct(ProductModelInputDTO productModelInputDTO, List<MultipartFile> images) {
 
         List<String> arrayImage = new ArrayList<>();
-        for(int i=0; i< images.size();i++ ){
+        for (int i = 0; i < images.size(); i++) {
             String url = cloudinary.uploadFile(images.get(i));
             arrayImage.add(url);
         }
 
-        
         ProductModel ProductModel = new ProductModel();
         ProductModel.setName(productModelInputDTO.getName());
         ProductModel.setDescription(productModelInputDTO.getDescription());
