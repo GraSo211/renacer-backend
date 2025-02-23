@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.renacer.renacer.users.models.UserModel;
+import com.renacer.renacer.users.models.UserModelSafeData;
 import com.renacer.renacer.users.services.UserService;
 
 import jakarta.validation.Valid;
@@ -30,9 +31,14 @@ public class UserController {
         return new ResponseEntity<>(users, HttpStatus.OK);
     }
 
-    @GetMapping("/{username}")
+    @GetMapping("/user/{username}")
     public ResponseEntity<UserModel> getUser(@PathVariable String username) {
         return new ResponseEntity<>(userService.findUserByUsername(username), HttpStatus.OK);
+    }
+
+    @GetMapping("/email/{email}")
+    public ResponseEntity<UserModelSafeData> getEmail(@PathVariable String email) {
+        return new ResponseEntity<>(userService.findUserByEmail(email), HttpStatus.OK);
     }
 
     /*

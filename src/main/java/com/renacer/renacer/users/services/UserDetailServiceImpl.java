@@ -35,9 +35,9 @@ public class UserDetailServiceImpl implements UserDetailsService {
     private JwtUtils jwtUtils;
 
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        UserModel userModel = userRepository.findByUsername(username)
-                .orElseThrow(() -> new NotFoundException("User", username));
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        UserModel userModel = userRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("User", email));
 
         List<SimpleGrantedAuthority> authorityList = new ArrayList<>();
         SimpleGrantedAuthority role = new SimpleGrantedAuthority("ROLE_".concat(userModel.getRole().toString()));
@@ -53,21 +53,24 @@ public class UserDetailServiceImpl implements UserDetailsService {
         Authentication authentication = this.authenticate(username, password);
         SecurityContextHolder.getContext().setAuthentication(authentication);
         String accessToken = jwtUtils.createToken(authentication);
-
+  
         AuthResponse authResponse = new AuthResponse(username, "User loged successfuly.", accessToken, true);
         return authResponse;
     }
 
     public Authentication authenticate(String username, String password) {
-        UserDetails userDetails = this.loadUserByUsername(username);
-        if (userDetails == null) {
-            throw new BadCredentialsException("Invalid Username or password");
-        }
-        if (!passwordEncoder.matches(password, userDetails.getPassword())) {
+        try {
+            UserDetails userDetails = this.loadUserByUsername(username);
+            if (!passwordEncoder.matches(password, userDetails.getPassword())) {
+                throw new BadCredentialsException("Invalid Username or password");
+            }
+
+            return new UsernamePasswordAuthenticationToken(username, password, userDetails.getAuthorities());
+        } catch (NotFoundException e) {
             throw new BadCredentialsException("Invalid Username or password");
 
         }
-        return new UsernamePasswordAuthenticationToken(username, password, userDetails.getAuthorities());
+
     }
 
     public AuthResponse signUp(UserModelSignUpDTO userModelSignUpDTO) {
@@ -79,9 +82,11 @@ public class UserDetailServiceImpl implements UserDetailsService {
 
         UserModel userCreated = userRepository.save(userModel);
 
-        Authentication authentication = new UsernamePasswordAuthenticationToken(userCreated.getUsername(),null, userCreated.getAuthorities());
+        Authentication authentication = new UsernamePasswordAuthenticationToken(userCreated.getUsername(), null,
+                userCreated.getAuthorities());
         String accessToken = jwtUtils.createToken(authentication);
-        AuthResponse authResponse = new AuthResponse(userCreated.getUsername() , "User registered Succesfuly.", accessToken, true);
+        AuthResponse authResponse = new AuthResponse(userCreated.getUsername(), "User registered Succesfuly.",
+                accessToken, true);
         return authResponse;
     }
 

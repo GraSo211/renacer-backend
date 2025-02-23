@@ -47,6 +47,8 @@ public class ProductModel {
     @Positive(message = "price must be greater than zero")
     private Double price;
 
+    private String slug;
+
     @CreationTimestamp
     private Date created_at;
     @UpdateTimestamp

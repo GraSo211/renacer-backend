@@ -9,7 +9,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.github.slugify.Slugify;
 import com.renacer.renacer.error.exceptions.NotFoundException;
+import com.renacer.renacer.products.models.Category;
 import com.renacer.renacer.products.models.ProductModel;
 import com.renacer.renacer.products.models.ProductModelInputDTO;
 import com.renacer.renacer.products.repository.ProductRepository;
@@ -46,6 +48,12 @@ public class ProductService {
 
     }
 
+    public ProductModel findProductBySlug(String slug) {
+        return productRepository.findBySlug(slug)
+                .orElseThrow(() -> new NotFoundException("Product", slug));
+
+    }
+
     public ProductModel saveProduct(ProductModelInputDTO productModelInputDTO, List<MultipartFile> images) {
 
         List<String> arrayImage = new ArrayList<>();
@@ -54,14 +62,16 @@ public class ProductService {
             arrayImage.add(url);
         }
 
-        ProductModel ProductModel = new ProductModel();
-        ProductModel.setName(productModelInputDTO.getName());
-        ProductModel.setDescription(productModelInputDTO.getDescription());
-        ProductModel.setCategory(productModelInputDTO.getCategory());
-        ProductModel.setImages(arrayImage);
-        ProductModel.setPrice(productModelInputDTO.getPrice());
+        ProductModel productModel = new ProductModel();
+        productModel.setName(productModelInputDTO.getName());
+        productModel.setDescription(productModelInputDTO.getDescription());
+        productModel.setCategory(productModelInputDTO.getCategory());
+        productModel.setImages(arrayImage);
+        productModel.setSlug(generateSlug(productModelInputDTO.getName(), productModelInputDTO.getCategory()));
+        System.out.println(productModel);
+        productModel.setPrice(productModelInputDTO.getPrice());
 
-        return productRepository.save(ProductModel);
+        return productRepository.save(productModel);
     }
 
     public ProductModel updateProduct(UUID id, ProductModel productModelDTO) {
@@ -74,6 +84,8 @@ public class ProductService {
             product.setCategory(productModelDTO.getCategory());
             product.setImages(productModelDTO.getImages());
             product.setPrice(productModelDTO.getPrice());
+            product.setSlug(generateSlug(productModelDTO.getName(), productModelDTO.getCategory()));
+            
             return productRepository.save(product);
         } else {
             return null;
@@ -83,6 +95,14 @@ public class ProductService {
 
     public void deleteProduct(UUID id) {
         productRepository.deleteById(id);
+    }
+
+    private String generateSlug(String name, Category category) {
+        Slugify slg = Slugify.builder().build();
+        String slug = slg.slugify(category.toString() + " " + name);
+        System.out.println(slug);
+        return slug;
+
     }
 
 }

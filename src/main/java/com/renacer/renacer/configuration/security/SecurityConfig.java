@@ -52,7 +52,7 @@ public class SecurityConfig {
 
                     // Users
                     request.requestMatchers(HttpMethod.GET, "/api/users/").hasRole("ADMIN");
-                    request.requestMatchers(HttpMethod.GET, "/api/users/*").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.GET, "/api/users/*").authenticated();
                     request.requestMatchers(HttpMethod.PUT, "/api/users/**").authenticated();
 
                     // Cualquier otro endpoint debe estar autenticado

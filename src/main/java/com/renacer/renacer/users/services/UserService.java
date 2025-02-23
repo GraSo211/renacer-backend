@@ -7,13 +7,14 @@ import org.springframework.stereotype.Service;
 
 import com.renacer.renacer.error.exceptions.NotFoundException;
 import com.renacer.renacer.users.models.UserModel;
+import com.renacer.renacer.users.models.UserModelSafeData;
 import com.renacer.renacer.users.repository.UserRepository;
 
 import lombok.AllArgsConstructor;
 
 @Service
 @AllArgsConstructor
-public class UserService{
+public class UserService {
 
     private final UserRepository userRepository;
 
@@ -24,6 +25,17 @@ public class UserService{
     public UserModel findUserByUsername(String username) {
         Optional<UserModel> user = userRepository.findByUsername(username);
         return user.orElseThrow(() -> new NotFoundException("User", username));
+
+    }
+
+    public UserModelSafeData findUserByEmail(String email) {
+        Optional<UserModel> userModel = userRepository.findByEmail(email);
+        if (userModel.isEmpty()) throw new NotFoundException("Email", email);
+        UserModelSafeData user = new UserModelSafeData();
+        user.setEmail(userModel.get().getEmail());
+        user.setUsername(userModel.get().getUsername());
+        user.setRole(userModel.get().getRole());
+        return user;
 
     }
 
@@ -56,8 +68,5 @@ public class UserService{
      * 
      * }
      */
-
-
-
 
 }

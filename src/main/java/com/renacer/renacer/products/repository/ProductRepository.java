@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import com.renacer.renacer.products.models.ProductModel;
 
+
 @Repository
 public interface ProductRepository extends CrudRepository<ProductModel, UUID> {
 
@@ -18,5 +19,8 @@ public interface ProductRepository extends CrudRepository<ProductModel, UUID> {
 
     @Query("SELECT p FROM ProductModel p")
     Page<ProductModel> findAllProductsPaginated(Pageable pageable);
+
+
+    public Optional<ProductModel> findBySlug(String slug);
 
 }

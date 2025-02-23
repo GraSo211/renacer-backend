@@ -58,6 +58,12 @@ public class ProductController {
         return new ResponseEntity<>(productService.findProductByName(name), HttpStatus.OK);
     }
 
+    @GetMapping("/slug/{slug}")
+    public ResponseEntity<ProductModel> getProductBySlug(@PathVariable String slug) {
+
+        return new ResponseEntity<>(productService.findProductBySlug(slug), HttpStatus.OK);
+    }
+
     @PostMapping(value = "/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ProductModel> postProduct(
             @Valid @RequestPart ProductModelInputDTO productModel,
