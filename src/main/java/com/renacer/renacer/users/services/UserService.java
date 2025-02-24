@@ -30,8 +30,10 @@ public class UserService {
 
     public UserModelSafeData findUserByEmail(String email) {
         Optional<UserModel> userModel = userRepository.findByEmail(email);
-        if (userModel.isEmpty()) throw new NotFoundException("Email", email);
+        if (userModel.isEmpty())
+            throw new NotFoundException("Email", email);
         UserModelSafeData user = new UserModelSafeData();
+        user.setId(userModel.get().getId());
         user.setEmail(userModel.get().getEmail());
         user.setUsername(userModel.get().getUsername());
         user.setRole(userModel.get().getRole());
@@ -47,7 +49,7 @@ public class UserService {
     /*
      * public UserModelDTO updateUser(UserModelDTO userModelDTO, UUID id, String
      * token) {
-     * Optional<UserModel> userModelFound = userRepository.findById(id);
+     * Optional<UserModel> userModelFound = userRepository.findById(id);    
      * if (userModelFound.isPresent()) {
      * UserModel userModel = userModelFound.get();
      * if ((validateUserRolAdmin(token) ||
