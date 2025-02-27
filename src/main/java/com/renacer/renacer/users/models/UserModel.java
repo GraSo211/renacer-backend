@@ -12,6 +12,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.renacer.renacer.address.models.UserAddressModel;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -22,6 +24,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -61,9 +64,13 @@ public class UserModel implements UserDetails {
     @OneToMany(mappedBy = "user_id", cascade = CascadeType.MERGE, orphanRemoval = false, fetch = FetchType.EAGER)
     private List<UserProviderModel> providers = new ArrayList<>();
 
+    @OneToOne(mappedBy = "user", optional = true, cascade = CascadeType.ALL)
+
+    private UserAddressModel userAddressModel;
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_"+role.name()));
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
 }
