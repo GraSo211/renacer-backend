@@ -6,19 +6,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.renacer.renacer.address.models.UserAddressModel;
 import com.renacer.renacer.address.services.AddressService;
 
 import lombok.AllArgsConstructor;
-
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequestMapping("/api/address")
@@ -33,9 +31,15 @@ public class AddressController {
         return new ResponseEntity<>(addressList, HttpStatus.OK);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/id/{id}")
     public ResponseEntity<UserAddressModel> getAddressById(@PathVariable UUID id) {
         UserAddressModel address = addressService.findAddressById(id);
+        return new ResponseEntity<>(address, HttpStatus.OK);
+    }
+
+    @GetMapping("/user/{id}")
+    public ResponseEntity<UserAddressModel> getAddressByUserId(@PathVariable UUID id) {
+        UserAddressModel address = addressService.findAddressByUser(id);
         return new ResponseEntity<>(address, HttpStatus.OK);
     }
 
@@ -54,9 +58,10 @@ public class AddressController {
 
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<UserAddressModel> deleteAddress(@PathVariable UUID id) {
-        addressService.deleteAddress(id);
+    @DeleteMapping("/user/{id}")
+
+    public ResponseEntity<UserAddressModel> deleteAddressByUser(@PathVariable UUID id) {
+        addressService.deleteAddressByUser(id);
         return ResponseEntity.ok().build();
     }
 

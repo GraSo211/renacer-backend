@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import com.renacer.renacer.address.models.UserAddressModel;
 import com.renacer.renacer.address.repository.AddressRepository;
 import com.renacer.renacer.error.exceptions.NotFoundException;
-import com.renacer.renacer.users.repository.UserRepository;
 
 import lombok.AllArgsConstructor;
 
@@ -24,13 +23,18 @@ public class AddressService {
         return addressRepository.findById(id).orElseThrow(() -> new NotFoundException("Address", id.toString()));
     }
 
+    public UserAddressModel findAddressByUser(UUID id) {
+        return addressRepository.findByUser_Id(id)
+                .orElseThrow(() -> new NotFoundException("Address with User id", id.toString()));
+    }
+
     public UserAddressModel saveAddress(UserAddressModel address) {
         return addressRepository.save(address);
 
     }
 
     public UserAddressModel updateAddress(UUID id, UserAddressModel address) {
-        UserAddressModel addressFinded = findAddressById(id);
+        UserAddressModel addressFinded = findAddressByUser(id);
         addressFinded.setNombre(address.getNombre());
         addressFinded.setApellido(address.getApellido());
         addressFinded.setDireccion(address.getDireccion());
@@ -41,8 +45,8 @@ public class AddressService {
         return addressRepository.save(addressFinded);
     }
 
-    public void deleteAddress(UUID id) {
-        addressRepository.deleteById(id);
+    public void deleteAddressByUser(UUID id) {
+        addressRepository.deleteByUser_Id(id);
 
     }
 

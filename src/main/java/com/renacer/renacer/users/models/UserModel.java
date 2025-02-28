@@ -12,6 +12,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.renacer.renacer.address.models.UserAddressModel;
 
 import jakarta.persistence.CascadeType;
@@ -65,7 +66,7 @@ public class UserModel implements UserDetails {
     private List<UserProviderModel> providers = new ArrayList<>();
 
     @OneToOne(mappedBy = "user", optional = true, cascade = CascadeType.ALL)
-
+    @JsonManagedReference
     private UserAddressModel userAddressModel;
 
     @Override

@@ -2,7 +2,7 @@ package com.renacer.renacer.address.models;
 
 import java.util.UUID;
 
-
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.renacer.renacer.users.models.UserModel;
 
 import jakarta.persistence.Column;
@@ -15,7 +15,6 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
-
 
 @Data
 @Entity
@@ -50,10 +49,9 @@ public class UserAddressModel {
     @NotBlank(message = "")
     private String telefono;
 
-
     @OneToOne
     @JoinColumn(name = "user_id", nullable = false)
-    
+    @JsonBackReference
     private UserModel user;
 
 }
