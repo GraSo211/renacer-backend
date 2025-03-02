@@ -24,29 +24,29 @@ public class UserAddressModel {
     @GeneratedValue(strategy = GenerationType.AUTO)
     UUID id;
 
-    @NotBlank(message = "")
+    @NotBlank(message = "name is required")
     private String nombre;
 
-    @NotBlank(message = "")
+    @NotBlank(message = "lastname is required")
     private String apellido;
 
-    @NotBlank(message = "")
+    @NotBlank(message = "direccion is required")
     private String direccion;
 
-    @NotBlank(message = "")
+    @NotBlank(message = "codigo postal is required")
     @Column(name = "codigopostal")
     private String codigoPostal;
 
-    @NotBlank(message = "")
+    @NotBlank(message = "ciudad is required")
     private String ciudad;
 
-    @NotBlank(message = "")
+    @NotBlank(message = "provincia is required")
     private String provincia;
 
-    @NotBlank(message = "")
+    @NotBlank(message = "pais is required")
     private String pais;
 
-    @NotBlank(message = "")
+    @NotBlank(message = "telefono is required")
     private String telefono;
 
     @OneToOne

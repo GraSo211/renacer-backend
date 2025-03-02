@@ -14,6 +14,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.renacer.renacer.app.address.models.UserAddressModel;
+import com.renacer.renacer.app.orders.models.OrderModel;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -73,5 +74,8 @@ public class UserModel implements UserDetails {
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OrderModel> order;
 
 }

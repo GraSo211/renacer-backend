@@ -43,6 +43,10 @@ public class SecurityConfig {
                     request.requestMatchers(HttpMethod.POST, "/api/address/**").permitAll();
                     request.requestMatchers(HttpMethod.PUT, "/api/address/**").permitAll();
                     request.requestMatchers(HttpMethod.DELETE, "/api/address/**").permitAll();
+                    request.requestMatchers(HttpMethod.GET, "/api/orders/**").permitAll();
+                    request.requestMatchers(HttpMethod.POST, "/api/orders/**").permitAll();
+                    request.requestMatchers(HttpMethod.PUT, "/api/orders/**").permitAll();
+                    request.requestMatchers(HttpMethod.DELETE, "/api/orders/**").permitAll();
 
                     // Endpoints protegidos
                     // Fragrances

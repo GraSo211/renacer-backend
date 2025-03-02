@@ -1,0 +1,66 @@
+package com.renacer.renacer.app.orders.controllers;
+
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.renacer.renacer.app.orders.models.OrderModel;
+import com.renacer.renacer.app.orders.services.OrderService;
+
+import lombok.AllArgsConstructor;
+
+@Controller
+@RequestMapping("/api/orders")
+@AllArgsConstructor
+public class OrderController {
+
+    private final OrderService orderService;
+
+    @GetMapping("/")
+    public ResponseEntity<Iterable<OrderModel>> getOrder() {
+        Iterable<OrderModel> orderList = orderService.findAllOrders();
+        return new ResponseEntity<>(orderList, HttpStatus.OK);
+    }
+
+    @GetMapping("/id/{id}")
+    public ResponseEntity<OrderModel> getOrderById(@PathVariable UUID id) {
+        OrderModel order = orderService.findOrderById(id);
+        return new ResponseEntity<>(order, HttpStatus.OK);
+    }
+
+  /*   @GetMapping("/user/{id}")
+    public ResponseEntity<OrderModel> getOrderByUserId(@PathVariable UUID id) {
+        OrderModel order = orderService.findOrderByUser(id);
+        return new ResponseEntity<>(order, HttpStatus.OK);
+    } */
+
+    @PostMapping("/")
+    public ResponseEntity<OrderModel> postOrder(@RequestBody OrderModel userOrderModel) {
+        OrderModel order = orderService.saveOrder(userOrderModel);
+        return new ResponseEntity<>(order, HttpStatus.CREATED);
+
+    }
+
+  /*   @PutMapping("/{id}")
+    public ResponseEntity<OrderModel> putOrder(@PathVariable UUID id,
+            @RequestBody OrderModel userOrderModel) {
+        OrderModel order = orderService.updateOrder(id, userOrderModel);
+        return new ResponseEntity<>(order, HttpStatus.OK);
+
+    } */
+
+/*     @DeleteMapping("/user/{id}")
+
+   public ResponseEntity<OrderModel> deleteOrderByUser(@PathVariable UUID id) {
+        orderService.deleteOrderByUser(id);
+        return ResponseEntity.ok().build();
+    }  */
+
+}
