@@ -35,11 +35,13 @@ public class OrderController {
         return new ResponseEntity<>(order, HttpStatus.OK);
     }
 
-  /*   @GetMapping("/user/{id}")
-    public ResponseEntity<OrderModel> getOrderByUserId(@PathVariable UUID id) {
-        OrderModel order = orderService.findOrderByUser(id);
-        return new ResponseEntity<>(order, HttpStatus.OK);
-    } */
+    /*
+     * @GetMapping("/user/{id}")
+     * public ResponseEntity<OrderModel> getOrderByUserId(@PathVariable UUID id) {
+     * OrderModel order = orderService.findOrderByUser(id);
+     * return new ResponseEntity<>(order, HttpStatus.OK);
+     * }
+     */
 
     @PostMapping("/")
     public ResponseEntity<OrderModel> postOrder(@RequestBody OrderModel userOrderModel) {
@@ -48,19 +50,24 @@ public class OrderController {
 
     }
 
-  /*   @PutMapping("/{id}")
-    public ResponseEntity<OrderModel> putOrder(@PathVariable UUID id,
-            @RequestBody OrderModel userOrderModel) {
-        OrderModel order = orderService.updateOrder(id, userOrderModel);
-        return new ResponseEntity<>(order, HttpStatus.OK);
+    /*
+     * @PutMapping("/{id}")
+     * public ResponseEntity<OrderModel> putOrder(@PathVariable UUID id,
+     * 
+     * @RequestBody OrderModel userOrderModel) {
+     * OrderModel order = orderService.updateOrder(id, userOrderModel);
+     * return new ResponseEntity<>(order, HttpStatus.OK);
+     * 
+     * }
+     */
 
-    } */
-
-/*     @DeleteMapping("/user/{id}")
-
-   public ResponseEntity<OrderModel> deleteOrderByUser(@PathVariable UUID id) {
-        orderService.deleteOrderByUser(id);
-        return ResponseEntity.ok().build();
-    }  */
+    /*
+     * @DeleteMapping("/user/{id}")
+     * 
+     * public ResponseEntity<OrderModel> deleteOrderByUser(@PathVariable UUID id) {
+     * orderService.deleteOrderByUser(id);
+     * return ResponseEntity.ok().build();
+     * }
+     */
 
 }

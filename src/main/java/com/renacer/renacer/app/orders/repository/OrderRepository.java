@@ -8,4 +8,5 @@ import com.renacer.renacer.app.orders.models.OrderModel;
 
 public interface OrderRepository extends CrudRepository<OrderModel, UUID> {
 
+
 }

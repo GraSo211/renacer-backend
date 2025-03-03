@@ -10,11 +10,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.github.slugify.Slugify;
-import com.renacer.renacer.error.exceptions.NotFoundException;
 import com.renacer.renacer.app.products.models.Category;
 import com.renacer.renacer.app.products.models.ProductModel;
 import com.renacer.renacer.app.products.models.ProductModelInputDTO;
 import com.renacer.renacer.app.products.repository.ProductRepository;
+import com.renacer.renacer.error.exceptions.NotFoundException;
 import com.renacer.renacer.util.CloudinaryService;
 
 import lombok.RequiredArgsConstructor;
@@ -40,6 +40,10 @@ public class ProductService {
         return productRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Product", id.toString()));
 
+    }
+
+    public Iterable<ProductModel> findProductByIdInList(List<UUID> ids) {
+        return productRepository.findByIdIn(ids);
     }
 
     public ProductModel findProductByName(String name) {
@@ -85,7 +89,7 @@ public class ProductService {
             product.setImages(productModelDTO.getImages());
             product.setPrice(productModelDTO.getPrice());
             product.setSlug(generateSlug(productModelDTO.getName(), productModelDTO.getCategory()));
-            
+
             return productRepository.save(product);
         } else {
             return null;

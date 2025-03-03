@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -40,6 +41,12 @@ public class ProductController {
      * return new ResponseEntity<>(productService.findAllProducts(), HttpStatus.OK);
      * }
      */
+
+    @GetMapping("/ids")
+    public ResponseEntity<Iterable<ProductModel>> getProductsByIds(@RequestParam List<UUID> ids) {
+        Iterable<ProductModel> products = productService.findProductByIdInList(ids);
+        return new ResponseEntity<>(products, HttpStatus.OK);
+    }
 
     @GetMapping("/")
     public ResponseEntity<Iterable<ProductModel>> getAllProducts(Pageable pageable) {
