@@ -2,12 +2,16 @@ package com.renacer.renacer.app.orders.models;
 
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.renacer.renacer.app.products.models.ProductModel;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
@@ -15,7 +19,7 @@ import lombok.Data;
 @Data
 @Entity
 @Table(name = "order_items")
-public class OrderItemModel {
+public class OrderItemsModel {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
@@ -36,4 +40,8 @@ public class OrderItemModel {
     @JoinColumn(name = "order_id")
     private OrderModel order;
 
+    @OneToOne()
+    @JoinColumn(name = "product_id", nullable = false)
+    @JsonBackReference
+    private ProductModel product;
 }

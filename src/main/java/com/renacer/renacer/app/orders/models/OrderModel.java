@@ -56,7 +56,7 @@ public class OrderModel {
     @JoinColumn(name = "user_id")
     private UserModel user;
 
-    @OneToMany(mappedBy = "orderItems", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<OrderItemModel> orderItems;
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OrderItemsModel> orderItems;
 
 }

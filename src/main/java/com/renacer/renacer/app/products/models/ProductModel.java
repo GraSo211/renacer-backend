@@ -7,12 +7,17 @@ import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.renacer.renacer.app.orders.models.OrderItemsModel;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -53,4 +58,8 @@ public class ProductModel {
     private Date created_at;
     @UpdateTimestamp
     private Date updated_at;
+
+    @OneToOne(mappedBy = "product", optional = true, cascade = CascadeType.ALL)
+    @JsonManagedReference
+    private OrderItemsModel orderItemModel;
 }
