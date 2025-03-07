@@ -18,13 +18,16 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 @Data
 @Entity
 @Table(name = "orders")
+@Transactional
 public class OrderModel {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -58,5 +61,8 @@ public class OrderModel {
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItemsModel> orderItems;
+
+    @OneToOne
+    private OrderAddressModel orderAddress;
 
 }
