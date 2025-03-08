@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.renacer.renacer.app.orders.models.OrderItemsModel;
 
@@ -17,20 +18,22 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @Entity
 @Table(name = "products")
+@NoArgsConstructor
 public class ProductModel {
 
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private @Id UUID id;
 
     @NotNull(message = "name is required")
@@ -59,7 +62,12 @@ public class ProductModel {
     @UpdateTimestamp
     private Date updated_at;
 
-    @OneToOne(mappedBy = "product", optional = true, cascade = CascadeType.ALL)
-    @JsonManagedReference
-    private OrderItemsModel orderItemModel;
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL)
+    @JsonManagedReference("products")
+    private List<OrderItemsModel> orderItemModel;
+
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
+    public ProductModel(String id) {
+        this.id = UUID.fromString(id);
+    }
 }

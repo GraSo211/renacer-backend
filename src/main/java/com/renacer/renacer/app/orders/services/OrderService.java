@@ -3,6 +3,7 @@ package com.renacer.renacer.app.orders.services;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.renacer.renacer.app.orders.models.OrderModel;
 import com.renacer.renacer.app.orders.repository.OrderRepository;
@@ -29,8 +30,10 @@ public class OrderService {
      * .orElseThrow(() -> new NotFoundException("Order", id.toString()));
      * }
      */
-
+    @Transactional
     public OrderModel saveOrder(OrderModel order) {
+        order.associateRelations();
+
         return orderRepository.save(order);
 
     }

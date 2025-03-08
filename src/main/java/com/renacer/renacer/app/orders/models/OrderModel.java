@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.renacer.renacer.app.users.models.UserModel;
 
 import jakarta.persistence.CascadeType;
@@ -20,33 +21,33 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
 @Entity
 @Table(name = "orders")
-@Transactional
 public class OrderModel {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @NotBlank(message = "subTotal is required")
+    @NotNull(message = "subTotal is required")
+    @Column(name = "subtotal")
     private float subTotal;
 
-    @NotBlank(message = "tax is required")
+    @NotNull(message = "tax is required")
     private float tax;
 
-    @NotBlank(message = "total is required")
+    @NotNull(message = "total is required")
     private float total;
 
-    @NotBlank(message = "itemsInOrder is required")
+    @NotNull(message = "itemsInOrder is required")
     @Column(name = "items_in_order")
     private int itemsInOrder;
 
-    @NotBlank(message = "isPaid is required")
+    @NotNull(message = "isPaid is required")
+    @Column(columnDefinition = "BOOLEAN DEFAULT false")
     private boolean isPaid;
 
     @CreationTimestamp
@@ -60,9 +61,21 @@ public class OrderModel {
     private UserModel user;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference("order-items")
     private List<OrderItemsModel> orderItems;
 
-    @OneToOne
+    @OneToOne(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference("order-address")
     private OrderAddressModel orderAddress;
 
+    public void associateRelations() {
+        if (orderItems != null) {
+            for (OrderItemsModel item : orderItems) {
+                item.setOrder(this);
+            }
+        }
+        if (orderAddress != null) {
+            orderAddress.setOrder(this);
+        }
+    }
 }

@@ -12,6 +12,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.renacer.renacer.app.address.models.UserAddressModel;
 import com.renacer.renacer.app.orders.models.OrderModel;
@@ -32,10 +33,12 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @Entity
 @Table(name = "users")
+@NoArgsConstructor
 public class UserModel implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -76,6 +79,10 @@ public class UserModel implements UserDetails {
     }
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<OrderModel> order;
+    private List<OrderModel> orders;
 
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
+    public UserModel(String id) {
+        this.id = UUID.fromString(id);
+    }
 }
