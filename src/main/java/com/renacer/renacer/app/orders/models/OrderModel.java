@@ -7,7 +7,7 @@ import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.renacer.renacer.app.users.models.UserModel;
 
 import jakarta.persistence.CascadeType;
@@ -61,9 +61,11 @@ public class OrderModel {
     private UserModel user;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<OrderItemsModel> orderItems;
 
     @OneToOne(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private OrderAddressModel orderAddress;
 
 }

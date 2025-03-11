@@ -2,7 +2,7 @@ package com.renacer.renacer.app.orders.models;
 
 import java.util.UUID;
 
-
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import com.renacer.renacer.app.products.models.ProductModel;
@@ -47,4 +47,6 @@ public class OrderItemsModel {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
     private ProductModel product;
+
+
 }

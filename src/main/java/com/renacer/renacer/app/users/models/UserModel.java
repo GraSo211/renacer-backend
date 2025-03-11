@@ -83,8 +83,5 @@ public class UserModel implements UserDetails {
     @JsonIgnore
     private List<OrderModel> orders;
 
-    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
-    public UserModel(String id) {
-        this.id = UUID.fromString(id);
-    }
+
 }

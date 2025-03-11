@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import com.renacer.renacer.app.orders.models.DTOs.OrderDTO;
 import com.renacer.renacer.app.orders.models.OrderModel;
 import com.renacer.renacer.app.orders.services.OrderService;
 
@@ -44,8 +45,8 @@ public class OrderController {
      */
 
     @PostMapping("/")
-    public ResponseEntity<OrderModel> postOrder(@RequestBody OrderModel userOrderModel) {
-        OrderModel order = orderService.saveOrder(userOrderModel);
+    public ResponseEntity<OrderModel> postOrder(@RequestBody OrderDTO orderDTO) {
+        OrderModel order = orderService.saveOrder(orderDTO);
         return new ResponseEntity<>(order, HttpStatus.CREATED);
 
     }

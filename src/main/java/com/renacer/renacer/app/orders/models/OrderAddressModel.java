@@ -2,8 +2,6 @@ package com.renacer.renacer.app.orders.models;
 
 import java.util.UUID;
 
-
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -31,7 +29,7 @@ public class OrderAddressModel {
     private String telefono;
 
     @OneToOne
-    @JoinColumn(name = "order_id", nullable = false)
+    @JoinColumn(name = "order_id")
     private OrderModel order;
 
 }
