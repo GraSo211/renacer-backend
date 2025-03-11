@@ -16,12 +16,14 @@ import lombok.AllArgsConstructor;
 public class OrderService {
     private final OrderRepository orderRepository;
 
+
     public Iterable<OrderModel> findAllOrders() {
         return orderRepository.findAll();
     }
 
     public OrderModel findOrderById(UUID id) {
-        return orderRepository.findById(id).orElseThrow(() -> new NotFoundException("Order", id.toString()));
+        return orderRepository.findByIdWithProducts(id)
+                .orElseThrow(() -> new NotFoundException("Order", id.toString()));
     }
 
     /*
@@ -31,11 +33,10 @@ public class OrderService {
      * }
      */
     @Transactional
-    public OrderModel saveOrder(OrderModel order) {
-        order.associateRelations();
+    public OrderModel saveOrder(OrderModel orderModel) {
+        
 
-        return orderRepository.save(order);
-
+        return orderRepository.save(orderModel);
     }
 
     /*

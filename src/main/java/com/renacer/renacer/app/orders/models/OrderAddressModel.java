@@ -2,7 +2,7 @@ package com.renacer.renacer.app.orders.models;
 
 import java.util.UUID;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
+
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -32,7 +32,6 @@ public class OrderAddressModel {
 
     @OneToOne
     @JoinColumn(name = "order_id", nullable = false)
-    @JsonBackReference("order-address")
     private OrderModel order;
 
 }

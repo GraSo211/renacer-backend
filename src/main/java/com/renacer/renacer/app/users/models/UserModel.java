@@ -13,6 +13,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.renacer.renacer.app.address.models.UserAddressModel;
 import com.renacer.renacer.app.orders.models.OrderModel;
@@ -58,7 +59,7 @@ public class UserModel implements UserDetails {
     private String username;
 
     @Enumerated(EnumType.STRING)
-    private Role role;
+    private Role role = Role.USER;
 
     @CreationTimestamp
     private Date created_at;
@@ -79,6 +80,7 @@ public class UserModel implements UserDetails {
     }
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<OrderModel> orders;
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)

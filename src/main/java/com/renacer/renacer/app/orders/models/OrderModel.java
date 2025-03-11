@@ -7,7 +7,7 @@ import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import com.renacer.renacer.app.users.models.UserModel;
 
 import jakarta.persistence.CascadeType;
@@ -47,8 +47,8 @@ public class OrderModel {
     private int itemsInOrder;
 
     @NotNull(message = "isPaid is required")
-    @Column(columnDefinition = "BOOLEAN DEFAULT false")
-    private boolean isPaid;
+
+    private boolean isPaid = false;
 
     @CreationTimestamp
     private Date created_at;
@@ -61,21 +61,9 @@ public class OrderModel {
     private UserModel user;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonManagedReference("order-items")
     private List<OrderItemsModel> orderItems;
 
     @OneToOne(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonManagedReference("order-address")
     private OrderAddressModel orderAddress;
 
-    public void associateRelations() {
-        if (orderItems != null) {
-            for (OrderItemsModel item : orderItems) {
-                item.setOrder(this);
-            }
-        }
-        if (orderAddress != null) {
-            orderAddress.setOrder(this);
-        }
-    }
 }
