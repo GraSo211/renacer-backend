@@ -32,7 +32,7 @@ public class OrderService {
     }
 
     public OrderModel findOrderById(UUID id) {
-        return orderRepository.findByIdWithProducts(id)
+        return orderRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Order", id.toString()));
     }
 
