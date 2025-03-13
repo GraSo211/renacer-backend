@@ -1,4 +1,4 @@
-package com.renacer.renacer.util;
+package com.renacer.renacer.util.cloudinary;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;

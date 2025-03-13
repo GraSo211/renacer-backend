@@ -15,7 +15,7 @@ import com.renacer.renacer.app.products.models.ProductModel;
 import com.renacer.renacer.app.products.models.ProductModelInputDTO;
 import com.renacer.renacer.app.products.repository.ProductRepository;
 import com.renacer.renacer.error.exceptions.NotFoundException;
-import com.renacer.renacer.util.CloudinaryService;
+import com.renacer.renacer.util.cloudinary.CloudinaryService;
 
 import lombok.RequiredArgsConstructor;
 

@@ -58,7 +58,6 @@ public class OrderModel {
 
     @ManyToOne()
     @JoinColumn(name = "user_id")
-    @JsonIgnoreProperties("orders")
     private UserModel user;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)

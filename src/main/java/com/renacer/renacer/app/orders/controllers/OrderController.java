@@ -36,13 +36,13 @@ public class OrderController {
         return new ResponseEntity<>(order, HttpStatus.OK);
     }
 
-    /*
-     * @GetMapping("/user/{id}")
-     * public ResponseEntity<OrderModel> getOrderByUserId(@PathVariable UUID id) {
-     * OrderModel order = orderService.findOrderByUser(id);
-     * return new ResponseEntity<>(order, HttpStatus.OK);
-     * }
-     */
+    @GetMapping("/user/{id}")
+    public ResponseEntity<Iterable<OrderModel>> getOrdersByUser(@PathVariable UUID id) {
+        Iterable<OrderModel> orders = orderService.findOrdersByUser(id);
+
+        return new ResponseEntity<>(orders, HttpStatus.OK);
+    }
+
 
     @PostMapping("/")
     public ResponseEntity<OrderModel> postOrder(@RequestBody OrderDTO orderDTO) {
@@ -50,14 +50,13 @@ public class OrderController {
         return new ResponseEntity<>(order, HttpStatus.CREATED);
 
     }
-
     /*
      * @PutMapping("/{id}")
      * public ResponseEntity<OrderModel> putOrder(@PathVariable UUID id,
      * 
      * @RequestBody OrderModel userOrderModel) {
      * OrderModel order = orderService.updateOrder(id, userOrderModel);
-     * return new ResponseEntity<>(order, HttpStatus.OK);
+     * return new ResponseEntity<>(order, HttpStatus.OK);s
      * 
      * }
      */

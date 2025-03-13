@@ -1,4 +1,4 @@
-package com.renacer.renacer.util;
+package com.renacer.renacer.util.cloudinary;
 
 import java.util.HashMap;
 import java.util.Map;

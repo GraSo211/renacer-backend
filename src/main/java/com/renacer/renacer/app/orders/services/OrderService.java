@@ -36,12 +36,10 @@ public class OrderService {
                 .orElseThrow(() -> new NotFoundException("Order", id.toString()));
     }
 
-    /*
-     * public OrderModel findOrderByUser(UUID id) {
-     * return orderRepository.findByUser_Id(id)
-     * .orElseThrow(() -> new NotFoundException("Order", id.toString()));
-     * }
-     */
+    public Iterable<OrderModel> findOrdersByUser(UUID id) {
+        return orderRepository.findOrdersByUser(id);
+    }
+
     @Transactional
     public OrderModel saveOrder(OrderDTO orderDTO) {
         OrderModel orderModel = new OrderModel();

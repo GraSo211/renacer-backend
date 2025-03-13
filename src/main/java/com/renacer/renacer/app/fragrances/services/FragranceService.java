@@ -1,17 +1,15 @@
 package com.renacer.renacer.app.fragrances.services;
 
 import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.renacer.renacer.error.exceptions.NotFoundException;
 import com.renacer.renacer.app.fragrances.models.FragranceModel;
 import com.renacer.renacer.app.fragrances.models.FragranceModelInputDTO;
 import com.renacer.renacer.app.fragrances.repository.FragranceRepository;
-import com.renacer.renacer.util.CloudinaryService;
+import com.renacer.renacer.error.exceptions.NotFoundException;
+import com.renacer.renacer.util.cloudinary.CloudinaryService;
 
 import lombok.RequiredArgsConstructor;
 
