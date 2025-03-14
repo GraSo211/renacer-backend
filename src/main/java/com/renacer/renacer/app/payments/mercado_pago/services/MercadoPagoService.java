@@ -1,44 +1,64 @@
 package com.renacer.renacer.app.payments.mercado_pago.services;
 
-import java.math.BigDecimal;
-import java.util.Collections;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.mercadopago.MercadoPagoConfig;
+import com.mercadopago.client.preference.PreferenceBackUrlsRequest;
 import com.mercadopago.client.preference.PreferenceClient;
 import com.mercadopago.client.preference.PreferenceItemRequest;
 import com.mercadopago.client.preference.PreferenceRequest;
 import com.mercadopago.resources.preference.Preference;
+import com.renacer.renacer.app.payments.mercado_pago.models.PreferenceItemRequestParam;
 
 @Service
 public class MercadoPagoService {
-    @Value("${mercadopago.credentials.access-token}")
-    String accessToken;
 
-    public void initialize() {
-        MercadoPagoConfig.setAccessToken(accessToken);
-    }
+        @Value("${mercadopago.credentials.access-token}")
+        String accessToken;
 
-    public String createPreference() throws Exception {
-        initialize();
-        PreferenceItemRequest item = PreferenceItemRequest.builder()
-                .title("prueba")
-                .quantity(1)
-                .unitPrice(new BigDecimal(100))
-                .build();
+        public void initialize() {
+                MercadoPagoConfig.setAccessToken(accessToken);
+        }
 
-        PreferenceRequest preferenceRequest = PreferenceRequest.builder()
-                .items(Collections.singletonList(item))
+        public String createPreference(PreferenceItemRequestParam[] preferenceItemRequests) throws Exception {
+                initialize();
 
-                .build();
+                List<PreferenceItemRequest> itemRequests = new ArrayList<>();
+                for (PreferenceItemRequestParam itemRequest : preferenceItemRequests) {
+                        itemRequests.add(buildPreferenceItemRequest(itemRequest));
+                }
 
-        PreferenceClient client = new PreferenceClient();
+                PreferenceRequest preferenceRequest = PreferenceRequest.builder()
+                                .items(itemRequests)
+                                .backUrls(
+                                                PreferenceBackUrlsRequest.builder()
+                                                                .success("http://localhost:8080/pedidos")
+                                                                .build())
+                                .autoReturn("approved")
+                                .build();
 
-        Preference preference = client.create(preferenceRequest);
-        System.out.println(preference);
-        return preference.getId();
-    }
+                PreferenceClient client = new PreferenceClient();
 
+                Preference preference = client.create(preferenceRequest);
+
+                return preference.getId();
+        }
+
+        public PreferenceItemRequest buildPreferenceItemRequest(PreferenceItemRequestParam prefItemRequest) {
+                return PreferenceItemRequest.builder()
+                                .id(prefItemRequest.getId())
+                                .title(prefItemRequest.getTitle())
+                                .quantity(prefItemRequest.getQuantity())
+                                .description(prefItemRequest.getDescription())
+                                .pictureUrl(
+                                                prefItemRequest.getPictureUrl())
+                                .unitPrice(prefItemRequest.getUnitPrice())
+                                .currencyId("ARS")
+                                .build();
+
+        }
 }
