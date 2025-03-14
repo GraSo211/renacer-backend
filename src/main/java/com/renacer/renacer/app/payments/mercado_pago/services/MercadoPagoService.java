@@ -10,6 +10,9 @@ import com.mercadopago.MercadoPagoConfig;
 import com.mercadopago.client.preference.PreferenceBackUrlsRequest;
 import com.mercadopago.client.preference.PreferenceClient;
 import com.mercadopago.client.preference.PreferenceItemRequest;
+import com.mercadopago.client.preference.PreferencePaymentMethodRequest;
+import com.mercadopago.client.preference.PreferencePaymentMethodsRequest;
+import com.mercadopago.client.preference.PreferencePaymentTypeRequest;
 import com.mercadopago.client.preference.PreferenceRequest;
 import com.mercadopago.resources.preference.Preference;
 import com.renacer.renacer.app.payments.mercado_pago.models.PreferenceItemRequestParam;
@@ -22,6 +25,7 @@ public class MercadoPagoService {
 
         public void initialize() {
                 MercadoPagoConfig.setAccessToken(accessToken);
+                MercadoPagoConfig.setIntegratorId("dev_07edba6a011111f0bd3732658bf00976");
         }
 
         public String createPreference(PreferenceItemRequestParam[] preferenceItemRequests) throws Exception {
@@ -37,8 +41,15 @@ public class MercadoPagoService {
                                 .backUrls(
                                                 PreferenceBackUrlsRequest.builder()
                                                                 .success("http://localhost:8080/pedidos")
+                                                                .pending("http://localhost:8080/pedidos")
+                                                                .failure("http://localhost:8080/")
                                                                 .build())
                                 .autoReturn("approved")
+                                .statementDescriptor("Renacer - Velas y Aromas")
+                                .paymentMethods(
+                                                PreferencePaymentMethodsRequest.builder()
+                                                                .installments(6)
+                                                                .build())
                                 .build();
 
                 PreferenceClient client = new PreferenceClient();

@@ -47,8 +47,9 @@ public class SecurityConfig {
                     request.requestMatchers(HttpMethod.POST, "/api/orders/**").permitAll();
                     request.requestMatchers(HttpMethod.PUT, "/api/orders/**").permitAll();
                     request.requestMatchers(HttpMethod.DELETE, "/api/orders/**").permitAll();
-                    //! CORREGIR NO PUBLIC
+                    // ! CORREGIR NO PUBLIC
                     request.requestMatchers(HttpMethod.POST, "/api/payment/mp/**").permitAll();
+                    request.requestMatchers(HttpMethod.POST, "/api/payment/mp/notification").permitAll();
 
                     // Endpoints protegidos
                     // Fragrances
@@ -88,7 +89,7 @@ public class SecurityConfig {
     @Bean
     public UrlBasedCorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:8080"));
+        configuration.setAllowedOrigins(List.of("*"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Content-Type", "Authorization"));
         configuration.setAllowCredentials(true);
