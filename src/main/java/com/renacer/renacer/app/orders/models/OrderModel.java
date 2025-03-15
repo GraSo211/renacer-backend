@@ -68,4 +68,6 @@ public class OrderModel {
     @JsonIgnoreProperties("order")
     private OrderAddressModel orderAddress;
 
+    private String transactionId;
+
 }

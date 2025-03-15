@@ -2,34 +2,43 @@ package com.renacer.renacer.app.payments.mercado_pago.services;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.mercadopago.MercadoPagoConfig;
+import com.mercadopago.client.payment.PaymentClient;
 import com.mercadopago.client.preference.PreferenceBackUrlsRequest;
 import com.mercadopago.client.preference.PreferenceClient;
 import com.mercadopago.client.preference.PreferenceItemRequest;
-import com.mercadopago.client.preference.PreferencePaymentMethodRequest;
 import com.mercadopago.client.preference.PreferencePaymentMethodsRequest;
-import com.mercadopago.client.preference.PreferencePaymentTypeRequest;
 import com.mercadopago.client.preference.PreferenceRequest;
+import com.mercadopago.resources.payment.Payment;
 import com.mercadopago.resources.preference.Preference;
+import com.renacer.renacer.app.orders.services.OrderService;
+import com.renacer.renacer.app.payments.mercado_pago.models.Notification;
 import com.renacer.renacer.app.payments.mercado_pago.models.PreferenceItemRequestParam;
 
+import jakarta.annotation.PostConstruct;
+
 @Service
+
 public class MercadoPagoService {
-
+        @Autowired
+        private OrderService orderService;
         @Value("${mercadopago.credentials.access-token}")
-        String accessToken;
+        private String accessToken;
 
-        public void initialize() {
+        @PostConstruct
+        public void init() {
                 MercadoPagoConfig.setAccessToken(accessToken);
                 MercadoPagoConfig.setIntegratorId("dev_07edba6a011111f0bd3732658bf00976");
         }
 
-        public String createPreference(PreferenceItemRequestParam[] preferenceItemRequests) throws Exception {
-                initialize();
+        public String createPreference(PreferenceItemRequestParam[] preferenceItemRequests, String orderId)
+                        throws Exception {
 
                 List<PreferenceItemRequest> itemRequests = new ArrayList<>();
                 for (PreferenceItemRequestParam itemRequest : preferenceItemRequests) {
@@ -50,6 +59,8 @@ public class MercadoPagoService {
                                                 PreferencePaymentMethodsRequest.builder()
                                                                 .installments(6)
                                                                 .build())
+
+                                .externalReference(orderId)
                                 .build();
 
                 PreferenceClient client = new PreferenceClient();
@@ -72,4 +83,32 @@ public class MercadoPagoService {
                                 .build();
 
         }
+
+        public void recibirNotificacion(Notification payload) {
+                try {
+                        Long paymentId = payload.getData().getId();
+                        PaymentClient paymentClient = new PaymentClient();
+                        Payment payment = paymentClient.get(paymentId);
+
+                        String externalReference = payment.getExternalReference();
+                        UUID orderId;
+
+                        try {
+                                orderId = UUID.fromString(externalReference);
+                        } catch (IllegalArgumentException e) {
+                                System.err.println("El externalReference no es un UUID válido: " + externalReference);
+                                return;
+                        }
+
+                        orderService.updateOrderForTransactionPayment(orderId, paymentId.toString());
+
+                        if ("approved".equals(payment.getStatus())) {
+                                orderService.updateOrderForPaidStatus(orderId);
+                        }
+                } catch (Exception e) {
+                        // Loguear el error sin exponer detalles sensibles
+                        System.err.println("Error al procesar la notificación de pago: " + e.getMessage());
+                }
+        }
+
 }

@@ -78,17 +78,18 @@ public class OrderService {
         return orderRepository.save(orderModel);
     }
 
-    /*
-     * ;
-     * public OrderModel updateOrder(UUID id, OrderModel order) {
-     * OrderModel orderFinded = findOrderByUser(id);
-     * orderFinded.setSubTotal(order.getSubTotal());
-     * orderFinded.setTax( order.getTax());
-     * orderFinded.setTotal(order.getTotal());
-     * orderFinded.setItemsInOrder(order.getItemsInOrder());
-     * return orderRepository.save(orderFinded);
-     * }
-     */
+    public OrderModel updateOrderForTransactionPayment(UUID id, String transactionId) {
+        OrderModel orderFinded = findOrderById(id);
+        orderFinded.setTransactionId(transactionId);
+
+        return orderRepository.save(orderFinded);
+    }
+
+    public OrderModel updateOrderForPaidStatus(UUID id) {
+        OrderModel orderFinded = findOrderById(id);
+        orderFinded.setPaid(true);
+        return orderRepository.save(orderFinded);
+    }
 
     /*
      * public void deleteOrderByUser(UUID id) {

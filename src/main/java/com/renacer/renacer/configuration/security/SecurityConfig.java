@@ -47,9 +47,7 @@ public class SecurityConfig {
                     request.requestMatchers(HttpMethod.POST, "/api/orders/**").permitAll();
                     request.requestMatchers(HttpMethod.PUT, "/api/orders/**").permitAll();
                     request.requestMatchers(HttpMethod.DELETE, "/api/orders/**").permitAll();
-                    // ! CORREGIR NO PUBLIC
                     request.requestMatchers(HttpMethod.POST, "/api/payment/mp/**").permitAll();
-                    request.requestMatchers(HttpMethod.POST, "/api/payment/mp/notification").permitAll();
 
                     // Endpoints protegidos
                     // Fragrances
