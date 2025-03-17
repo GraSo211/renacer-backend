@@ -16,10 +16,12 @@ public class CloudinaryService {
     @Autowired
     Cloudinary cloudinary;
 
-    public String uploadFile(MultipartFile file) {
+    public String uploadFile(MultipartFile file, String typeOfFile, String folderName) {
         try {
             final Map<String, String> params = new HashMap<>();
             params.put("public_id", FileUploadUtil.getFileName(file.getOriginalFilename()));
+            params.put("resource_type", typeOfFile);
+            params.put("folder", folderName);
             final Map uploadResult = cloudinary.uploader().upload(file.getBytes(), params);
             return (String) uploadResult.get("url");
         } catch (Exception e) {

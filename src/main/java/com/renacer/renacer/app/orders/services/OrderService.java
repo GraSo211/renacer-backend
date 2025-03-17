@@ -6,17 +6,21 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.renacer.renacer.app.orders.models.DTOs.OrderDTO;
 import com.renacer.renacer.app.orders.models.DTOs.OrderItemDTO;
 import com.renacer.renacer.app.orders.models.OrderItemsModel;
 import com.renacer.renacer.app.orders.models.OrderModel;
+import com.renacer.renacer.app.orders.models.OrderProofOfPaymentModel;
+import com.renacer.renacer.app.orders.repository.OrderProofOfPaymentRepository;
 import com.renacer.renacer.app.orders.repository.OrderRepository;
 import com.renacer.renacer.app.products.models.ProductModel;
 import com.renacer.renacer.app.products.repository.ProductRepository;
 import com.renacer.renacer.app.users.models.UserModel;
 import com.renacer.renacer.app.users.repository.UserRepository;
 import com.renacer.renacer.error.exceptions.NotFoundException;
+import com.renacer.renacer.util.cloudinary.CloudinaryService;
 
 import lombok.AllArgsConstructor;
 
@@ -24,6 +28,8 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class OrderService {
     private final OrderRepository orderRepository;
+    private final OrderProofOfPaymentRepository orderProofOfPaymentRepository;
+    private final CloudinaryService cloudinaryService;
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
 
@@ -89,6 +95,19 @@ public class OrderService {
         OrderModel orderFinded = findOrderById(id);
         orderFinded.setPaid(true);
         return orderRepository.save(orderFinded);
+    }
+
+    public OrderProofOfPaymentModel saveProofOfPayment(MultipartFile comprobante, UUID orderId) {
+        OrderProofOfPaymentModel orderProofOfPaymentModel = new OrderProofOfPaymentModel();
+        String url = cloudinaryService.uploadFile(comprobante, "image", "comprobantes");
+        System.out.println(url);
+        orderProofOfPaymentModel.setComprobante(url);
+
+        OrderModel order = findOrderById(orderId);
+        orderProofOfPaymentModel.setOrderModel(order);
+
+        return orderProofOfPaymentRepository.save(orderProofOfPaymentModel);
+
     }
 
     /*

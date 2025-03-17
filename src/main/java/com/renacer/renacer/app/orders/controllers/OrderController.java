@@ -10,9 +10,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.renacer.renacer.app.orders.models.DTOs.OrderDTO;
 import com.renacer.renacer.app.orders.models.OrderModel;
+import com.renacer.renacer.app.orders.models.OrderProofOfPaymentModel;
 import com.renacer.renacer.app.orders.services.OrderService;
 
 import lombok.AllArgsConstructor;
@@ -43,13 +46,20 @@ public class OrderController {
         return new ResponseEntity<>(orders, HttpStatus.OK);
     }
 
-
     @PostMapping("/")
     public ResponseEntity<OrderModel> postOrder(@RequestBody OrderDTO orderDTO) {
         OrderModel order = orderService.saveOrder(orderDTO);
         return new ResponseEntity<>(order, HttpStatus.CREATED);
 
     }
+
+    @PostMapping("/comprobante")
+    public ResponseEntity<OrderProofOfPaymentModel> postMethodName(@RequestParam("comprobante") MultipartFile file,
+            @RequestParam("orderId") UUID orderId) {
+        OrderProofOfPaymentModel proofOfPayment = orderService.saveProofOfPayment(file, orderId);
+        return new ResponseEntity<>(proofOfPayment,HttpStatus.OK);
+    }
+
     /*
      * @PutMapping("/{id}")
      * public ResponseEntity<OrderModel> putOrder(@PathVariable UUID id,
