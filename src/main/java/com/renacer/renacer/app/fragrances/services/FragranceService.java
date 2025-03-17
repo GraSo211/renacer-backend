@@ -30,7 +30,7 @@ public class FragranceService {
     }
 
     public FragranceModel saveFragrance(FragranceModelInputDTO fragranceModelInputDTO, MultipartFile image) {
-        String url = cloudinaryService.uploadFile(image);
+        String url = cloudinaryService.uploadFile(image, "image", "fragrances");
         FragranceModel FragranceModel = new FragranceModel();
         FragranceModel.setName(fragranceModelInputDTO.getName());
         FragranceModel.setDescription(fragranceModelInputDTO.getDescription());
@@ -54,7 +54,5 @@ public class FragranceService {
     public void deleteFragrance(Integer id) {
         fragranceRepository.deleteById(id);
     }
-
-
 
 }

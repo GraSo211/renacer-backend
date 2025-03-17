@@ -62,7 +62,7 @@ public class ProductService {
 
         List<String> arrayImage = new ArrayList<>();
         for (int i = 0; i < images.size(); i++) {
-            String url = cloudinary.uploadFile(images.get(i));
+            String url = cloudinary.uploadFile(images.get(i), "image", "products");
             arrayImage.add(url);
         }
 
