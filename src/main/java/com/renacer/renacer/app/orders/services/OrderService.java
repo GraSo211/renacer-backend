@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -35,6 +36,10 @@ public class OrderService {
 
     public Iterable<OrderModel> findAllOrders() {
         return orderRepository.findAll();
+    }
+
+    public Iterable<OrderModel> findAllPaginatedOrders(Pageable pageable) {
+        return orderRepository.findAllOrdersPaginated(pageable);
     }
 
     public OrderModel findOrderById(UUID id) {

@@ -31,12 +31,13 @@ public class JwtUtils {
         System.out.println("authentication: " + authentication);
         String authorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority)
                 .collect(Collectors.joining(","));
-
+        System.out.println(new Date());
         String jwtToken = JWT.create()
                 .withIssuer(this.userGenerator)
                 .withSubject(username)
                 .withClaim("authorities", authorities.substring(5))
                 .withIssuedAt(new Date())
+
                 .withExpiresAt(new Date(System.currentTimeMillis() + 86400000))
                 .withJWTId(UUID.randomUUID().toString())
                 .withNotBefore(new Date(System.currentTimeMillis()))

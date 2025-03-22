@@ -2,6 +2,9 @@ package com.renacer.renacer.app.orders.controllers;
 
 import java.util.UUID;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -28,9 +31,15 @@ public class OrderController {
     private final OrderService orderService;
 
     @GetMapping("/")
-    public ResponseEntity<Iterable<OrderModel>> getOrder() {
+    public ResponseEntity<Iterable<OrderModel>> getOrders() {
         Iterable<OrderModel> orderList = orderService.findAllOrders();
         return new ResponseEntity<>(orderList, HttpStatus.OK);
+    }
+
+    @GetMapping("/paginated")
+    public ResponseEntity<Iterable<OrderModel>> getPaginatedOrders(
+            @PageableDefault(sort = "created_at", direction = Sort.Direction.DESC) Pageable pageable) {
+        return new ResponseEntity<>(orderService.findAllPaginatedOrders(pageable), HttpStatus.OK);
     }
 
     @GetMapping("/id/{id}")
@@ -57,7 +66,7 @@ public class OrderController {
     public ResponseEntity<OrderProofOfPaymentModel> postMethodName(@RequestParam("comprobante") MultipartFile file,
             @RequestParam("orderId") UUID orderId) {
         OrderProofOfPaymentModel proofOfPayment = orderService.saveProofOfPayment(file, orderId);
-        return new ResponseEntity<>(proofOfPayment,HttpStatus.OK);
+        return new ResponseEntity<>(proofOfPayment, HttpStatus.OK);
     }
 
     /*

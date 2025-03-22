@@ -1,12 +1,17 @@
 package com.renacer.renacer.app.users.controllers;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import com.renacer.renacer.app.users.models.Role;
 import com.renacer.renacer.app.users.models.UserModel;
 import com.renacer.renacer.app.users.models.UserModelSafeData;
 import com.renacer.renacer.app.users.services.UserService;
@@ -25,6 +30,12 @@ public class UserController {
         return new ResponseEntity<>(users, HttpStatus.OK);
     }
 
+    @GetMapping("/paginated")
+    public ResponseEntity<Iterable<UserModel>> getPaginatedUsers(
+            @PageableDefault(sort = "created_at", direction = Sort.Direction.DESC) Pageable pageable) {
+        return new ResponseEntity<>(userService.findAllPaginatedUsers(pageable), HttpStatus.OK);
+    }
+
     @GetMapping("/user/{username}")
     public ResponseEntity<UserModel> getUser(@PathVariable String username) {
         return new ResponseEntity<>(userService.findUserByUsername(username), HttpStatus.OK);
@@ -33,6 +44,14 @@ public class UserController {
     @GetMapping("/email/{email}")
     public ResponseEntity<UserModelSafeData> getEmail(@PathVariable String email) {
         return new ResponseEntity<>(userService.findUserByEmail(email), HttpStatus.OK);
+    }
+
+    @PutMapping("/{id}/role/{role}")
+    public ResponseEntity<HttpStatus> putUserRol(@PathVariable String id, @PathVariable Role role) {
+
+        userService.updateUserRole(id, role);
+
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 
     /*

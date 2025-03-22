@@ -3,8 +3,10 @@ package com.renacer.renacer.app.users.services;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import com.renacer.renacer.app.users.models.Role;
 import com.renacer.renacer.app.users.models.UserModel;
 import com.renacer.renacer.app.users.models.UserModelSafeData;
 import com.renacer.renacer.app.users.repository.UserRepository;
@@ -20,6 +22,10 @@ public class UserService {
 
     public Iterable<UserModel> findAllUsers() {
         return userRepository.findAll();
+    }
+
+    public Iterable<UserModel> findAllPaginatedUsers(Pageable pageable) {
+        return userRepository.findAllUsersPaginated(pageable);
     }
 
     public UserModel findUserByUsername(String username) {
@@ -46,10 +52,20 @@ public class UserService {
         return user.orElseThrow(() -> new NotFoundException("User", id.toString()));
     }
 
+    public void updateUserRole(String id, Role role) {
+        Optional<UserModel> userModel = userRepository.findById(UUID.fromString(id));
+        if (userModel.isEmpty())
+            throw new NotFoundException("User", id);
+        UserModel user = userModel.get();
+
+        user.setRole(role);
+        userRepository.save(user);
+    }
+
     /*
      * public UserModelDTO updateUser(UserModelDTO userModelDTO, UUID id, String
      * token) {
-     * Optional<UserModel> userModelFound = userRepository.findById(id);    
+     * Optional<UserModel> userModelFound = userRepository.findById(id);
      * if (userModelFound.isPresent()) {
      * UserModel userModel = userModelFound.get();
      * if ((validateUserRolAdmin(token) ||

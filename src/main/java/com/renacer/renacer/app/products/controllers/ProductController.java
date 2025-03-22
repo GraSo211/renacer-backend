@@ -48,7 +48,7 @@ public class ProductController {
         return new ResponseEntity<>(products, HttpStatus.OK);
     }
 
-    @GetMapping("/")
+    @GetMapping("/paginated")
     public ResponseEntity<Iterable<ProductModel>> getAllProducts(Pageable pageable) {
         return ResponseEntity.ok(productService.findAllProductsPaginated(pageable));
     }
