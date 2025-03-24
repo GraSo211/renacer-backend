@@ -105,7 +105,7 @@ public class OrderService {
     public OrderProofOfPaymentModel saveProofOfPayment(MultipartFile comprobante, UUID orderId) {
         OrderProofOfPaymentModel orderProofOfPaymentModel = new OrderProofOfPaymentModel();
         String url = cloudinaryService.uploadFile(comprobante, "image", "renacer/comprobantes");
-        System.out.println(url);
+
         orderProofOfPaymentModel.setComprobante(url);
 
         OrderModel order = findOrderById(orderId);
@@ -113,6 +113,12 @@ public class OrderService {
 
         return orderProofOfPaymentRepository.save(orderProofOfPaymentModel);
 
+    }
+
+    public OrderModel updateOrderControlled(UUID id, boolean estado) {
+        OrderModel orderModel = findOrderById(id);
+        orderModel.setControlled(estado);
+        return orderRepository.save(orderModel);
     }
 
     /*

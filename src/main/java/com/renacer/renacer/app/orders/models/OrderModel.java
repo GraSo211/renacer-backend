@@ -70,4 +70,6 @@ public class OrderModel {
 
     private String transactionId;
 
+    private boolean isControlled = false;
+
 }

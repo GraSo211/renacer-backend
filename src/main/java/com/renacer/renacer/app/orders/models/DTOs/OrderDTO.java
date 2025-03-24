@@ -25,4 +25,6 @@ public class OrderDTO {
     private List<OrderItemDTO> orderItems;
 
     private OrderAddressModel orderAddress;
+
+    private boolean controlled = false;
 }

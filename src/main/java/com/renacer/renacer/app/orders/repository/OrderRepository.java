@@ -17,4 +17,6 @@ public interface OrderRepository extends CrudRepository<OrderModel, UUID> {
 
     @Query("SELECT o FROM OrderModel o WHERE o.user.id = :userId")
     public Iterable<OrderModel> findOrdersByUser(@Param("userId") UUID userId);
+
+    
 }

@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
+import com.renacer.renacer.app.products.models.Category;
 import com.renacer.renacer.app.products.models.ProductModel;
 
 @Repository
@@ -23,5 +24,7 @@ public interface ProductRepository extends CrudRepository<ProductModel, UUID> {
     public Optional<ProductModel> findBySlug(String slug);
 
     public List<ProductModel> findByIdIn(List<UUID> ids);
+
+    Page<ProductModel> findByCategory(Category categoria, Pageable pageable);
 
 }

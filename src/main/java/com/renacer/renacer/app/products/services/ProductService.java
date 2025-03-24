@@ -41,6 +41,11 @@ public class ProductService {
 
     }
 
+    public Iterable<ProductModel> findAllProductsByCategory(Category category, Pageable pageable) {
+
+        return productRepository.findByCategory(category, pageable);
+    }
+
     public Iterable<ProductModel> findProductByIdInList(List<UUID> ids) {
         return productRepository.findByIdIn(ids);
     }
@@ -78,7 +83,7 @@ public class ProductService {
 
     public ProductModel updateProduct(UUID id, ProductModelInputDTO productModelDTO, List<MultipartFile> images) {
 
-        //buscamos producto
+        // buscamos producto
         ProductModel product = findProduct(id);
 
         // obtenemos las imagenes ya existentes del producto
@@ -101,19 +106,18 @@ public class ProductService {
 
     }
 
-    public ProductModel deleteImageOnProduct(UUID id, String url ) {
+    public ProductModel deleteImageOnProduct(UUID id, String url) {
         ProductModel product = findProduct(id);
         String image = extractPublicId(url);
         List<String> images = product.getImages();
         images.remove(url);
         product.setImages(images);
-        
+
         cloudinary.deleteFile(image);
 
         return productRepository.save(product);
 
     }
-
 
     public void deleteProduct(UUID id) {
         productRepository.deleteById(id);
@@ -126,23 +130,20 @@ public class ProductService {
 
     }
 
-
     public String extractPublicId(String url) {
-    String[] urlSplited = url.split("/");
-    StringBuilder publicId = new StringBuilder();
+        String[] urlSplited = url.split("/");
+        StringBuilder publicId = new StringBuilder();
 
-        
-
-    for (int i = 7; i < urlSplited.length; i++) {
-        publicId.append(urlSplited[i]);
-        if (i != urlSplited.length - 1) {
-            publicId.append("/"); 
+        for (int i = 7; i < urlSplited.length; i++) {
+            publicId.append(urlSplited[i]);
+            if (i != urlSplited.length - 1) {
+                publicId.append("/");
+            }
         }
+
+        publicId.setLength(publicId.length() - 4);
+
+        return publicId.toString();
     }
-    
-    publicId.setLength(publicId.length() - 4);
-    
-    return publicId.toString();
-}
 
 }

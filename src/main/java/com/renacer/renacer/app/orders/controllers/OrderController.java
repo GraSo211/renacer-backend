@@ -11,6 +11,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -63,10 +64,17 @@ public class OrderController {
     }
 
     @PostMapping("/comprobante")
-    public ResponseEntity<OrderProofOfPaymentModel> postMethodName(@RequestParam("comprobante") MultipartFile file,
+    public ResponseEntity<OrderProofOfPaymentModel> postProofOfPayment(@RequestParam("comprobante") MultipartFile file,
             @RequestParam("orderId") UUID orderId) {
         OrderProofOfPaymentModel proofOfPayment = orderService.saveProofOfPayment(file, orderId);
         return new ResponseEntity<>(proofOfPayment, HttpStatus.OK);
+    }
+
+    @PutMapping("/id/{id}/controlled/{estado}")
+    public ResponseEntity<OrderModel> putOrderControlled(@PathVariable UUID id,
+            @PathVariable boolean estado) {
+        OrderModel orderUpdated = orderService.updateOrderControlled(id, estado);
+        return new ResponseEntity<>(orderUpdated, HttpStatus.OK);
     }
 
     /*

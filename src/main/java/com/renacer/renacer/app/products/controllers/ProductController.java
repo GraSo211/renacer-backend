@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.renacer.renacer.app.products.models.Category;
 import com.renacer.renacer.app.products.models.DeleteImageDTO;
 import com.renacer.renacer.app.products.models.ProductModel;
 import com.renacer.renacer.app.products.models.ProductModelInputDTO;
@@ -47,6 +48,13 @@ public class ProductController {
     @GetMapping("/ids")
     public ResponseEntity<Iterable<ProductModel>> getProductsByIds(@RequestParam List<UUID> ids) {
         Iterable<ProductModel> products = productService.findProductByIdInList(ids);
+        return new ResponseEntity<>(products, HttpStatus.OK);
+    }
+
+    @GetMapping("/category/{category}")
+    public ResponseEntity<Iterable<ProductModel>> getAllProductsByCategory(@PathVariable Category category,
+            Pageable pageable) {
+        Iterable<ProductModel> products = productService.findAllProductsByCategory(category, pageable);
         return new ResponseEntity<>(products, HttpStatus.OK);
     }
 
@@ -82,8 +90,8 @@ public class ProductController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ProductModel> putProduct(@PathVariable UUID id,
-            @Valid @RequestPart ProductModelInputDTO productModel, @RequestPart(required=false) List<MultipartFile> images
-    ) {
+            @Valid @RequestPart ProductModelInputDTO productModel,
+            @RequestPart(required = false) List<MultipartFile> images) {
         if (images == null) {
             images = Collections.emptyList();
         }
@@ -96,7 +104,8 @@ public class ProductController {
     }
 
     @PutMapping("/{id}/delete-img")
-    public ResponseEntity<ProductModel> deleteImageOnProduct(@PathVariable UUID id,  @Valid @RequestBody DeleteImageDTO image) {
+    public ResponseEntity<ProductModel> deleteImageOnProduct(@PathVariable UUID id,
+            @Valid @RequestBody DeleteImageDTO image) {
         ProductModel productModel = productService.deleteImageOnProduct(id, image.getUrl());
         return new ResponseEntity<>(productModel, HttpStatus.OK);
     }
