@@ -51,17 +51,17 @@ public class SecurityConfig {
 
                     // Endpoints protegidos
                     // Fragrances
-                    request.requestMatchers(HttpMethod.POST, "/api/fragrances/").hasRole("ADMIN");
-                    request.requestMatchers(HttpMethod.PUT, "/api/fragrances/").hasRole("ADMIN");
-                    request.requestMatchers(HttpMethod.DELETE, "/api/fragrances/").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.POST, "/api/fragrances/").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.PUT, "/api/fragrances/").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.DELETE, "/api/fragrances/").hasAuthority("ADMIN");
 
                     // Products
-                    request.requestMatchers(HttpMethod.POST, "/api/products/").hasRole("ADMIN");
-                    request.requestMatchers(HttpMethod.PUT, "/api/products/").hasRole("ADMIN");
-                    request.requestMatchers(HttpMethod.DELETE, "/api/products/").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.POST, "/api/products/").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.PUT, "/api/products/").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.DELETE, "/api/products/").hasAuthority("ADMIN");
 
                     // Users
-                    request.requestMatchers(HttpMethod.GET, "/api/users/").hasRole("ADMIN");
+                    request.requestMatchers(HttpMethod.GET, "/api/users/").hasAuthority("ADMIN");
 
                     request.requestMatchers(HttpMethod.GET, "/api/users/*").authenticated();
                     request.requestMatchers(HttpMethod.PUT, "/api/users/*/role/*").hasAuthority("ADMIN");

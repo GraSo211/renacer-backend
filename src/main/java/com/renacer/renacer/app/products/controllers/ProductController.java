@@ -1,5 +1,6 @@
 package com.renacer.renacer.app.products.controllers;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.renacer.renacer.app.products.models.DeleteImageDTO;
 import com.renacer.renacer.app.products.models.ProductModel;
 import com.renacer.renacer.app.products.models.ProductModelInputDTO;
 import com.renacer.renacer.app.products.services.ProductService;
@@ -80,13 +82,23 @@ public class ProductController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ProductModel> putProduct(@PathVariable UUID id,
-            @Valid @RequestBody ProductModel productModel) {
-        ProductModel updatedProduct = productService.updateProduct(id, productModel);
+            @Valid @RequestPart ProductModelInputDTO productModel, @RequestPart(required=false) List<MultipartFile> images
+    ) {
+        if (images == null) {
+            images = Collections.emptyList();
+        }
+        ProductModel updatedProduct = productService.updateProduct(id, productModel, images);
         if (updatedProduct != null) {
             return ResponseEntity.ok(updatedProduct);
         } else {
             return ResponseEntity.notFound().build();
         }
+    }
+
+    @PutMapping("/{id}/delete-img")
+    public ResponseEntity<ProductModel> deleteImageOnProduct(@PathVariable UUID id,  @Valid @RequestBody DeleteImageDTO image) {
+        ProductModel productModel = productService.deleteImageOnProduct(id, image.getUrl());
+        return new ResponseEntity<>(productModel, HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")

@@ -29,4 +29,13 @@ public class CloudinaryService {
                     "Error uploading file: " + FileUploadUtil.getFileName(file.getOriginalFilename()));
         }
     }
+
+    public String deleteFile(String publicId) {
+        try {
+            final Map deleteResult = cloudinary.uploader().destroy(publicId, new HashMap());
+            return (String) deleteResult.get("result");
+        } catch (Exception e) {
+            throw new FileUploadException("Error deleting file: " + publicId);
+        }
+    }
 }

@@ -104,7 +104,7 @@ public class OrderService {
 
     public OrderProofOfPaymentModel saveProofOfPayment(MultipartFile comprobante, UUID orderId) {
         OrderProofOfPaymentModel orderProofOfPaymentModel = new OrderProofOfPaymentModel();
-        String url = cloudinaryService.uploadFile(comprobante, "image", "comprobantes");
+        String url = cloudinaryService.uploadFile(comprobante, "image", "renacer/comprobantes");
         System.out.println(url);
         orderProofOfPaymentModel.setComprobante(url);
 

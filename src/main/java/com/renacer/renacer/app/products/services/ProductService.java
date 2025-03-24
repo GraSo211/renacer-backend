@@ -2,7 +2,6 @@ package com.renacer.renacer.app.products.services;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.domain.Pageable;
@@ -62,7 +61,7 @@ public class ProductService {
 
         List<String> arrayImage = new ArrayList<>();
         for (int i = 0; i < images.size(); i++) {
-            String url = cloudinary.uploadFile(images.get(i), "image", "products");
+            String url = cloudinary.uploadFile(images.get(i), "image", "renacer/products");
             arrayImage.add(url);
         }
 
@@ -72,30 +71,49 @@ public class ProductService {
         productModel.setCategory(productModelInputDTO.getCategory());
         productModel.setImages(arrayImage);
         productModel.setSlug(generateSlug(productModelInputDTO.getName(), productModelInputDTO.getCategory()));
-        System.out.println(productModel);
         productModel.setPrice(productModelInputDTO.getPrice());
 
         return productRepository.save(productModel);
     }
 
-    public ProductModel updateProduct(UUID id, ProductModel productModelDTO) {
-        Optional<ProductModel> productModelFinded = productRepository.findById(id);
-        if (productModelFinded.isPresent()) {
+    public ProductModel updateProduct(UUID id, ProductModelInputDTO productModelDTO, List<MultipartFile> images) {
 
-            ProductModel product = productModelFinded.get();
-            product.setName(productModelDTO.getName());
-            product.setDescription(productModelDTO.getDescription());
-            product.setCategory(productModelDTO.getCategory());
-            product.setImages(productModelDTO.getImages());
-            product.setPrice(productModelDTO.getPrice());
-            product.setSlug(generateSlug(productModelDTO.getName(), productModelDTO.getCategory()));
+        //buscamos producto
+        ProductModel product = findProduct(id);
 
-            return productRepository.save(product);
-        } else {
-            return null;
+        // obtenemos las imagenes ya existentes del producto
+        List<String> productImages = product.getImages();
+
+        // agregamos nuevas imagenes
+        for (int i = 0; i < images.size(); i++) {
+            String url = cloudinary.uploadFile(images.get(i), "image", "renacer/products");
+            productImages.add(url);
         }
 
+        product.setName(productModelDTO.getName());
+        product.setDescription(productModelDTO.getDescription());
+        product.setCategory(productModelDTO.getCategory());
+        product.setImages(productImages);
+        product.setPrice(productModelDTO.getPrice());
+        product.setSlug(generateSlug(productModelDTO.getName(), productModelDTO.getCategory()));
+
+        return productRepository.save(product);
+
     }
+
+    public ProductModel deleteImageOnProduct(UUID id, String url ) {
+        ProductModel product = findProduct(id);
+        String image = extractPublicId(url);
+        List<String> images = product.getImages();
+        images.remove(url);
+        product.setImages(images);
+        
+        cloudinary.deleteFile(image);
+
+        return productRepository.save(product);
+
+    }
+
 
     public void deleteProduct(UUID id) {
         productRepository.deleteById(id);
@@ -104,9 +122,27 @@ public class ProductService {
     private String generateSlug(String name, Category category) {
         Slugify slg = Slugify.builder().build();
         String slug = slg.slugify(category.toString() + " " + name);
-        System.out.println(slug);
         return slug;
 
     }
+
+
+    public String extractPublicId(String url) {
+    String[] urlSplited = url.split("/");
+    StringBuilder publicId = new StringBuilder();
+
+        
+
+    for (int i = 7; i < urlSplited.length; i++) {
+        publicId.append(urlSplited[i]);
+        if (i != urlSplited.length - 1) {
+            publicId.append("/"); 
+        }
+    }
+    
+    publicId.setLength(publicId.length() - 4);
+    
+    return publicId.toString();
+}
 
 }
