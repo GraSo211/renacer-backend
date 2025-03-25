@@ -4,9 +4,9 @@ spring:
         name: renacer
     datasource:
         driverClassName: org.postgresql.Driver
-        url: ${db.url}
-        username: ${db.username}
-        password: ${db.password}
+        url: ${DB_URL}
+        username: ${DB_USERNAME}
+        password: ${DB_PASSWORD}
 
     jpa:
         show-sql: false
@@ -28,18 +28,18 @@ server:
 
 cloudinary:
     api:
-        key: ${cloudinary.key}
-        secret: ${cloudinary.secret}
+        key: ${CLOUDINARY_KEY}
+        secret: ${CLOUDINARY_SECRET}
     cloud:
-        name: ${cloudinary.name}
+        name: ${CLOUDINARY_NAME}
 
 application:
     security:
         jwt:
-            secret-key: ${security.key}
+            secret-key: ${SECURITY_KEY}
             user-generator: GRASO
 
 
 mercadopago:
     credentials:
-        access-token: ${mercadopago.access-token}
+        access-token: ${MERCADOPAGO_ACCESS_TOKEN}
