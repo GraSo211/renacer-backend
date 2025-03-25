@@ -1,5 +1,10 @@
 package com.renacer.renacer.app.fragrances.controllers;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -16,6 +21,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.renacer.renacer.app.fragrances.models.FragranceModel;
 import com.renacer.renacer.app.fragrances.models.FragranceModelInputDTO;
 import com.renacer.renacer.app.fragrances.services.FragranceService;
+import com.renacer.renacer.app.products.models.ProductModel;
+import com.renacer.renacer.app.products.models.ProductModelInputDTO;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -36,7 +43,12 @@ public class FragranceController {
         return new ResponseEntity<>(fragrances, HttpStatus.OK);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/paginated")
+    public ResponseEntity<Iterable<FragranceModel>> getAllFragrancesPaginated(Pageable pageable) {
+        return ResponseEntity.ok(fragranceService.findAllFragrancesPaginated(pageable));
+    }
+
+    @GetMapping("/id/{id}")
     public ResponseEntity<FragranceModel> getFragrance(@PathVariable Integer id) {
         FragranceModel fragranceModel = fragranceService.findByIdFragrance(id);
         return new ResponseEntity<>(fragranceModel, HttpStatus.OK);
@@ -51,9 +63,15 @@ public class FragranceController {
 
     @PutMapping("/{id}")
     public ResponseEntity<FragranceModel> putFragrance(@PathVariable Integer id,
-            @RequestBody @Valid FragranceModel fragranceModel) {
-        FragranceModel fragranceModelUpdated = fragranceService.updateFragrance(id, fragranceModel);
-        return new ResponseEntity<>(fragranceModelUpdated, HttpStatus.OK);
+            @Valid @RequestPart FragranceModelInputDTO fragranceModel,
+            @RequestPart(required = false) MultipartFile image) {
+
+        FragranceModel updatedFragrance = fragranceService.updateFragrance(id, fragranceModel, image);
+        if (updatedFragrance != null) {
+            return ResponseEntity.ok(updatedFragrance);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @DeleteMapping("/{id}")
