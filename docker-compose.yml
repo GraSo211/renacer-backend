@@ -1,18 +1,17 @@
 services:
   backend-renacer:
     depends_on:
-      - postgres-db
-
+      - db
     build:
-      context: ./renacer-backend
+      context: .
       dockerfile: Dockerfile
-
     image: renacer-backend:latest
     container_name: renacer-backend
     restart: always
     ports:
-      - "8000:8080"
+      - "${SERVER_PORT}:${SERVER_PORT}"
     environment:
+      SERVER_PORT: ${SERVER_PORT}
       DB_URL: ${DB_URL}
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
@@ -21,3 +20,27 @@ services:
       CLOUDINARY_NAME: ${CLOUDINARY_NAME}
       SECURITY_KEY: ${SECURITY_KEY}
       MERCADOPAGO_ACCESS_TOKEN: ${MERCADOPAGO_ACCESS_TOKEN}
+    networks:
+      - renacer-network
+
+  db:
+    image: postgres:16.8-alpine3.20
+    container_name: postgres-database
+    ports:
+      - "5432:5432"
+    volumes:
+      - renacer-volume:/var/lib/postgresql/data
+    networks:
+      - renacer-network
+    environment:
+      POSTGRES_DB: renacer_db
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+
+
+networks:
+  renacer-network:
+
+volumes:
+  renacer-volume:
+    external: false

@@ -22,9 +22,8 @@ spring:
             max-request-size: 5MB
             
 
-
 server:
-  port: 3000
+    port: ${SERVER_PORT}
 
 cloudinary:
     api:
