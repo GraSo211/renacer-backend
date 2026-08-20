@@ -59,8 +59,25 @@ public class ProductController {
     }
 
     @GetMapping("/paginated")
-    public ResponseEntity<Iterable<ProductModel>> getAllProducts(Pageable pageable) {
+    public ResponseEntity<Iterable<ProductModel>> getAllProducts(Pageable pageable,
+            @RequestParam(required = false) Category category,
+            @RequestParam(required = false) Double minPrice,
+            @RequestParam(required = false) Double maxPrice,
+            @RequestParam(required = false) Integer fragranceId) {
+        if (category != null || minPrice != null || maxPrice != null || fragranceId != null) {
+            return ResponseEntity.ok(productService.filterProducts(category, minPrice, maxPrice, fragranceId, pageable));
+        }
         return ResponseEntity.ok(productService.findAllProductsPaginated(pageable));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<Iterable<ProductModel>> searchProducts(@RequestParam String q, Pageable pageable) {
+        return ResponseEntity.ok(productService.searchProducts(q, pageable));
+    }
+
+    @GetMapping("/featured")
+    public ResponseEntity<Iterable<ProductModel>> getFeaturedProducts(Pageable pageable) {
+        return ResponseEntity.ok(productService.findFeaturedProducts(pageable));
     }
 
     @GetMapping("/id/{id}")

@@ -1,5 +1,7 @@
 package com.renacer.renacer.app.products.models;
 
+import java.util.List;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -21,4 +23,14 @@ public class ProductModelInputDTO {
 
     @NotNull(message = "price is required")
     Double price;
+
+    Integer stock;
+
+    Boolean featured;
+
+    ProductBadge badge;
+
+    Double salePrice;
+
+    List<Integer> fragranceIds;
 }
