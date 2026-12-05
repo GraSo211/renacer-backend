@@ -1,5 +1,6 @@
 package com.renacer.renacer.app.fragrances.models;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -28,6 +29,10 @@ public class FragranceModel {
     @NotBlank(message="image is required")
     @Size(min=2, max=500)
     String image;
+
+    @Size(max = 120)
+    @Column(length = 120)
+    String intention;
     
 
 }
