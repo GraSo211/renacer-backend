@@ -39,15 +39,18 @@ public class SecurityConfig {
                     request.requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll();
                     request.requestMatchers(HttpMethod.GET, "/api/products/**").permitAll();
                     request.requestMatchers(HttpMethod.GET, "/api/fragrances/**").permitAll();
-                    request.requestMatchers(HttpMethod.GET, "/api/address/**").permitAll();
-                    request.requestMatchers(HttpMethod.POST, "/api/address/**").permitAll();
-                    request.requestMatchers(HttpMethod.PUT, "/api/address/**").permitAll();
-                    request.requestMatchers(HttpMethod.DELETE, "/api/address/**").permitAll();
-                    request.requestMatchers(HttpMethod.GET, "/api/orders/**").permitAll();
-                    request.requestMatchers(HttpMethod.POST, "/api/orders/**").permitAll();
-                    request.requestMatchers(HttpMethod.PUT, "/api/orders/**").permitAll();
-                    request.requestMatchers(HttpMethod.DELETE, "/api/orders/**").permitAll();
-                    request.requestMatchers(HttpMethod.POST, "/api/payment/mp/**").permitAll();
+                    // Webhook de Mercado Pago: lo llama MP sin token; el pago se verifica contra su API.
+                    request.requestMatchers(HttpMethod.POST, "/api/payment/mp/notification").permitAll();
+
+                    // Pedidos: listados y control solo admin. El resto exige sesión y el
+                    // controlador comprueba que el pedido sea del usuario (o que sea admin).
+                    request.requestMatchers(HttpMethod.GET, "/api/orders/", "/api/orders/paginated").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.PUT, "/api/orders/id/*/controlled/*").hasAuthority("ADMIN");
+                    request.requestMatchers("/api/orders/**").authenticated();
+
+                    // Direcciones: el listado completo solo admin; el resto con sesión y control de dueño.
+                    request.requestMatchers(HttpMethod.GET, "/api/address/").hasAuthority("ADMIN");
+                    request.requestMatchers("/api/address/**").authenticated();
 
                     // Endpoints protegidos ("/**" cubre también las rutas con id, p. ej. PUT /api/fragrances/{id})
                     // Fragrances
@@ -61,9 +64,10 @@ public class SecurityConfig {
                     request.requestMatchers(HttpMethod.DELETE, "/api/products/**").hasAuthority("ADMIN");
 
                     // Users
-                    request.requestMatchers(HttpMethod.GET, "/api/users/").hasAuthority("ADMIN");
-
-                    request.requestMatchers(HttpMethod.GET, "/api/users/*").authenticated();
+                    // Listados de usuarios solo admin. Las búsquedas por email/username exigen
+                    // sesión y el controlador solo deja ver los datos propios (o todo si es admin).
+                    request.requestMatchers(HttpMethod.GET, "/api/users/", "/api/users/paginated").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.GET, "/api/users/**").authenticated();
                     request.requestMatchers(HttpMethod.PUT, "/api/users/*/role/*").hasAuthority("ADMIN");
                     request.requestMatchers(HttpMethod.PUT, "/api/users/**").authenticated();
 

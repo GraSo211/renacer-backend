@@ -21,6 +21,7 @@ import com.renacer.renacer.app.orders.models.DTOs.OrderDTO;
 import com.renacer.renacer.app.orders.models.OrderModel;
 import com.renacer.renacer.app.orders.models.OrderProofOfPaymentModel;
 import com.renacer.renacer.app.orders.services.OrderService;
+import com.renacer.renacer.configuration.security.CurrentUser;
 
 import lombok.AllArgsConstructor;
 
@@ -30,6 +31,7 @@ import lombok.AllArgsConstructor;
 public class OrderController {
 
     private final OrderService orderService;
+    private final CurrentUser currentUser;
 
     @GetMapping("/")
     public ResponseEntity<Iterable<OrderModel>> getOrders() {
@@ -46,11 +48,13 @@ public class OrderController {
     @GetMapping("/id/{id}")
     public ResponseEntity<OrderModel> getOrderById(@PathVariable UUID id) {
         OrderModel order = orderService.findOrderById(id);
+        currentUser.checkOwnerOrAdmin(order.getUser().getId());
         return new ResponseEntity<>(order, HttpStatus.OK);
     }
 
     @GetMapping("/user/{id}")
     public ResponseEntity<Iterable<OrderModel>> getOrdersByUser(@PathVariable UUID id) {
+        currentUser.checkOwnerOrAdmin(id);
         Iterable<OrderModel> orders = orderService.findOrdersByUser(id);
 
         return new ResponseEntity<>(orders, HttpStatus.OK);
@@ -58,6 +62,8 @@ public class OrderController {
 
     @PostMapping("/")
     public ResponseEntity<OrderModel> postOrder(@RequestBody OrderDTO orderDTO) {
+        // El pedido siempre queda a nombre de quien lo hace, no del id que venga en el cuerpo.
+        orderDTO.setUser(currentUser.get().getId());
         OrderModel order = orderService.saveOrder(orderDTO);
         return new ResponseEntity<>(order, HttpStatus.CREATED);
 
@@ -66,6 +72,7 @@ public class OrderController {
     @PostMapping("/comprobante")
     public ResponseEntity<OrderProofOfPaymentModel> postProofOfPayment(@RequestParam("comprobante") MultipartFile file,
             @RequestParam("orderId") UUID orderId) {
+        currentUser.checkOwnerOrAdmin(orderService.findOrderById(orderId).getUser().getId());
         OrderProofOfPaymentModel proofOfPayment = orderService.saveProofOfPayment(file, orderId);
         return new ResponseEntity<>(proofOfPayment, HttpStatus.OK);
     }
@@ -80,17 +87,17 @@ public class OrderController {
     /*
      * @PutMapping("/{id}")
      * public ResponseEntity<OrderModel> putOrder(@PathVariable UUID id,
-     * 
+     *
      * @RequestBody OrderModel userOrderModel) {
      * OrderModel order = orderService.updateOrder(id, userOrderModel);
      * return new ResponseEntity<>(order, HttpStatus.OK);s
-     * 
+     *
      * }
      */
 
     /*
      * @DeleteMapping("/user/{id}")
-     * 
+     *
      * public ResponseEntity<OrderModel> deleteOrderByUser(@PathVariable UUID id) {
      * orderService.deleteOrderByUser(id);
      * return ResponseEntity.ok().build();

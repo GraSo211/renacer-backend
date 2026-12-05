@@ -42,6 +42,7 @@ public class AddressService {
         addressFinded.setCiudad(address.getCiudad());
         addressFinded.setProvincia(address.getProvincia());
         addressFinded.setPais(address.getPais());
+        addressFinded.setTelefono(address.getTelefono());
         return addressRepository.save(addressFinded);
     }
 

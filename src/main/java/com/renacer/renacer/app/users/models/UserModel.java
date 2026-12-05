@@ -13,6 +13,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.renacer.renacer.app.address.models.UserAddressModel;
 import com.renacer.renacer.app.orders.models.OrderModel;
@@ -50,6 +51,7 @@ public class UserModel implements UserDetails {
     private String email;
 
     @Size(min = 5, max = 300, message = "Password between 5 and 300 caracters.")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) // nunca se envía el hash en las respuestas
     private String password;
 
     @NotBlank(message = "Username is required.")

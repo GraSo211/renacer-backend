@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.renacer.renacer.app.address.models.UserAddressModel;
 import com.renacer.renacer.app.address.services.AddressService;
+import com.renacer.renacer.configuration.security.CurrentUser;
 
 import lombok.AllArgsConstructor;
 
@@ -24,6 +25,7 @@ import lombok.AllArgsConstructor;
 public class AddressController {
 
     private final AddressService addressService;
+    private final CurrentUser currentUser;
 
     @GetMapping("/")
     public ResponseEntity<Iterable<UserAddressModel>> getAddress() {
@@ -34,17 +36,21 @@ public class AddressController {
     @GetMapping("/id/{id}")
     public ResponseEntity<UserAddressModel> getAddressById(@PathVariable UUID id) {
         UserAddressModel address = addressService.findAddressById(id);
+        currentUser.checkOwnerOrAdmin(address.getUser().getId());
         return new ResponseEntity<>(address, HttpStatus.OK);
     }
 
     @GetMapping("/user/{id}")
     public ResponseEntity<UserAddressModel> getAddressByUserId(@PathVariable UUID id) {
+        currentUser.checkOwnerOrAdmin(id);
         UserAddressModel address = addressService.findAddressByUser(id);
         return new ResponseEntity<>(address, HttpStatus.OK);
     }
 
     @PostMapping("/")
     public ResponseEntity<UserAddressModel> postAddress(@RequestBody UserAddressModel userAddressModel) {
+        // La dirección siempre se guarda para quien hace la petición, no para el usuario del cuerpo.
+        userAddressModel.setUser(currentUser.get());
         UserAddressModel address = addressService.saveAddress(userAddressModel);
         return new ResponseEntity<>(address, HttpStatus.CREATED);
 
@@ -53,6 +59,7 @@ public class AddressController {
     @PutMapping("/{id}")
     public ResponseEntity<UserAddressModel> putAddress(@PathVariable UUID id,
             @RequestBody UserAddressModel userAddressModel) {
+        currentUser.checkOwnerOrAdmin(id);
         UserAddressModel address = addressService.updateAddress(id, userAddressModel);
         return new ResponseEntity<>(address, HttpStatus.OK);
 
@@ -61,6 +68,7 @@ public class AddressController {
     @DeleteMapping("/user/{id}")
 
     public ResponseEntity<UserAddressModel> deleteAddressByUser(@PathVariable UUID id) {
+        currentUser.checkOwnerOrAdmin(id);
         addressService.deleteAddressByUser(id);
         return ResponseEntity.ok().build();
     }
