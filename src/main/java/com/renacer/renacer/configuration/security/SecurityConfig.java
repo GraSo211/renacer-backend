@@ -49,16 +49,16 @@ public class SecurityConfig {
                     request.requestMatchers(HttpMethod.DELETE, "/api/orders/**").permitAll();
                     request.requestMatchers(HttpMethod.POST, "/api/payment/mp/**").permitAll();
 
-                    // Endpoints protegidos
+                    // Endpoints protegidos ("/**" cubre también las rutas con id, p. ej. PUT /api/fragrances/{id})
                     // Fragrances
-                    request.requestMatchers(HttpMethod.POST, "/api/fragrances/").hasAuthority("ADMIN");
-                    request.requestMatchers(HttpMethod.PUT, "/api/fragrances/").hasAuthority("ADMIN");
-                    request.requestMatchers(HttpMethod.DELETE, "/api/fragrances/").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.POST, "/api/fragrances/**").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.PUT, "/api/fragrances/**").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.DELETE, "/api/fragrances/**").hasAuthority("ADMIN");
 
                     // Products
-                    request.requestMatchers(HttpMethod.POST, "/api/products/").hasAuthority("ADMIN");
-                    request.requestMatchers(HttpMethod.PUT, "/api/products/").hasAuthority("ADMIN");
-                    request.requestMatchers(HttpMethod.DELETE, "/api/products/").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.POST, "/api/products/**").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.PUT, "/api/products/**").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.DELETE, "/api/products/**").hasAuthority("ADMIN");
 
                     // Users
                     request.requestMatchers(HttpMethod.GET, "/api/users/").hasAuthority("ADMIN");

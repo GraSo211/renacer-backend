@@ -45,6 +45,7 @@ public class FragranceService {
         FragranceModel.setName(fragranceModelInputDTO.getName());
         FragranceModel.setDescription(fragranceModelInputDTO.getDescription());
         FragranceModel.setImage(url);
+        FragranceModel.setIntention(normalizeIntention(fragranceModelInputDTO.getIntention()));
         return fragranceRepository.save(FragranceModel);
     }
 
@@ -63,9 +64,19 @@ public class FragranceService {
 
         fragrance.setName(fragranceModelDTO.getName());
         fragrance.setDescription(fragranceModelDTO.getDescription());
+        fragrance.setIntention(normalizeIntention(fragranceModelDTO.getIntention()));
 
         return fragranceRepository.save(fragrance);
 
+    }
+
+    /** Recorta los espacios de la intención; vacía o en blanco se guarda como null. */
+    static String normalizeIntention(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     public void deleteFragrance(Integer id) {

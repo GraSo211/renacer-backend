@@ -14,4 +14,7 @@ public class FragranceModelInputDTO {
 
     @NotBlank(message="description is required")
     String description;
+
+    @Size(max = 120)
+    String intention;
 }
