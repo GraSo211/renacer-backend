@@ -12,9 +12,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.renacer.renacer.app.orders.services.OrderService;
 import com.renacer.renacer.app.payments.mercado_pago.models.Notification;
 import com.renacer.renacer.app.payments.mercado_pago.models.PreferenceItemRequestParam;
 import com.renacer.renacer.app.payments.mercado_pago.services.MercadoPagoService;
+import com.renacer.renacer.configuration.security.CurrentUser;
 
 import lombok.RequiredArgsConstructor;
 
@@ -23,10 +25,14 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/payment/mp")
 public class MercadoPagoController {
     private final MercadoPagoService mercadoPagoService;
+    private final OrderService orderService;
+    private final CurrentUser currentUser;
 
     @PostMapping("/preference/{id}")
     public ResponseEntity<Map<String, String>> postPreference(@PathVariable UUID id,
             @RequestBody PreferenceItemRequestParam[] prefItemReq) {
+        // Solo el dueño del pedido (o un admin) puede generar el pago.
+        currentUser.checkOwnerOrAdmin(orderService.findOrderById(id).getUser().getId());
         try {
             String preferenceId = mercadoPagoService.createPreference(prefItemReq, id.toString());
             Map<String, String> response = new HashMap<>();

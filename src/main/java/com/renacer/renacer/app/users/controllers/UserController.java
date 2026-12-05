@@ -15,6 +15,7 @@ import com.renacer.renacer.app.users.models.Role;
 import com.renacer.renacer.app.users.models.UserModel;
 import com.renacer.renacer.app.users.models.UserModelSafeData;
 import com.renacer.renacer.app.users.services.UserService;
+import com.renacer.renacer.configuration.security.CurrentUser;
 
 import lombok.AllArgsConstructor;
 
@@ -23,6 +24,7 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class UserController {
     private final UserService userService;
+    private final CurrentUser currentUser;
 
     @GetMapping("/")
     public ResponseEntity<Iterable<UserModel>> getAllUsers() {
@@ -38,11 +40,13 @@ public class UserController {
 
     @GetMapping("/user/{username}")
     public ResponseEntity<UserModel> getUser(@PathVariable String username) {
+        currentUser.checkSelfOrAdmin(username);
         return new ResponseEntity<>(userService.findUserByUsername(username), HttpStatus.OK);
     }
 
     @GetMapping("/email/{email}")
     public ResponseEntity<UserModelSafeData> getEmail(@PathVariable String email) {
+        currentUser.checkSelfOrAdmin(email);
         return new ResponseEntity<>(userService.findUserByEmail(email), HttpStatus.OK);
     }
 
