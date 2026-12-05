@@ -7,8 +7,10 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.github.slugify.Slugify;
@@ -19,6 +21,7 @@ import com.renacer.renacer.app.products.models.ProductBadge;
 import com.renacer.renacer.app.products.models.ProductModel;
 import com.renacer.renacer.app.products.models.ProductModelInputDTO;
 import com.renacer.renacer.app.products.repository.ProductRepository;
+import com.renacer.renacer.app.products.search.ProductSearchEngine;
 import com.renacer.renacer.error.exceptions.NotFoundException;
 import com.renacer.renacer.util.cloudinary.CloudinaryService;
 
@@ -42,8 +45,36 @@ public class ProductService {
         return productsModel;
     }
 
+    /**
+     * Búsqueda tolerante a errores de tipeo, tildes, plurales y sinónimos.
+     * El catálogo es chico, así que se evalúa en memoria y se pagina a mano.
+     */
+    @Transactional(readOnly = true)
     public Page<ProductModel> searchProducts(String q, Pageable pageable) {
-        return productRepository.findByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase(q, q, pageable);
+        List<ProductModel> all = new ArrayList<>();
+        productRepository.findAll().forEach(all::add);
+
+        List<ProductModel> matches = ProductSearchEngine.search(q, all, ProductService::searchFields);
+
+        int start = (int) Math.min(pageable.getOffset(), matches.size());
+        int end = Math.min(start + pageable.getPageSize(), matches.size());
+        return new PageImpl<>(matches.subList(start, end), pageable, matches.size());
+    }
+
+    private static List<ProductSearchEngine.Field> searchFields(ProductModel product) {
+        List<ProductSearchEngine.Field> fields = new ArrayList<>();
+        fields.add(new ProductSearchEngine.Field(product.getName(), 3.0));
+        if (product.getCategory() != null) {
+            fields.add(new ProductSearchEngine.Field(product.getCategory().name(), 2.0));
+        }
+        if (product.getFragrances() != null) {
+            for (FragranceModel fragrance : product.getFragrances()) {
+                fields.add(new ProductSearchEngine.Field(fragrance.getName(), 2.0));
+                fields.add(new ProductSearchEngine.Field(fragrance.getIntention(), 1.5));
+            }
+        }
+        fields.add(new ProductSearchEngine.Field(product.getDescription(), 1.0));
+        return fields;
     }
 
     public Page<ProductModel> findFeaturedProducts(Pageable pageable) {
