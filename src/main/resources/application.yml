@@ -37,8 +37,12 @@ application:
         jwt:
             secret-key: ${SECURITY_KEY}
             user-generator: GRASO
+    # URL pública del frontend: Mercado Pago devuelve ahí al comprador.
+    frontend-url: ${FRONTEND_URL:http://localhost:3000}
 
 
 mercadopago:
     credentials:
         access-token: ${MERCADOPAGO_ACCESS_TOKEN}
+    # Opcional: URL pública del webhook, p. ej. https://<backend>/api/payment/mp/notification
+    notification-url: ${MERCADOPAGO_NOTIFICATION_URL:}
