@@ -82,6 +82,16 @@ public class ProductModel {
 
     private String slug;
 
+    /** Promedio de reseñas (1–5, un decimal). Nulo: sin reseñas. Lo mantiene ReviewService. */
+    private Double rating;
+
+    /** Cantidad de reseñas. Lo mantiene ReviewService. */
+    private Integer reviewCount = 0;
+
+    public Integer getReviewCount() {
+        return reviewCount == null ? 0 : reviewCount;
+    }
+
     @CreationTimestamp
     private Date created_at;
     @UpdateTimestamp

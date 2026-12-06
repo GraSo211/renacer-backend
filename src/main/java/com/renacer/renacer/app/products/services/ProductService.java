@@ -21,6 +21,7 @@ import com.renacer.renacer.app.products.models.ProductModel;
 import com.renacer.renacer.app.products.models.ProductModelInputDTO;
 import com.renacer.renacer.app.products.repository.ProductRepository;
 import com.renacer.renacer.app.products.search.ProductSearchEngine;
+import com.renacer.renacer.app.reviews.repository.ReviewRepository;
 import com.renacer.renacer.error.exceptions.BadRequestException;
 import com.renacer.renacer.error.exceptions.NotFoundException;
 import com.renacer.renacer.util.cloudinary.CloudinaryService;
@@ -34,6 +35,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final FragranceRepository fragranceRepository;
     private final CloudinaryService cloudinary;
+    private final ReviewRepository reviewRepository;
 
     public Iterable<ProductModel> findAllProducts() {
         Iterable<ProductModel> productsModel = productRepository.findAll();
@@ -180,7 +182,9 @@ public class ProductService {
 
     }
 
+    @Transactional
     public void deleteProduct(UUID id) {
+        reviewRepository.deleteByProductId(id);
         productRepository.deleteById(id);
     }
 
