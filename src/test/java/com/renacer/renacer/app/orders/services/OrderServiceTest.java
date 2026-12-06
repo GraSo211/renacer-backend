@@ -1,6 +1,7 @@
 package com.renacer.renacer.app.orders.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -31,6 +32,7 @@ import com.renacer.renacer.app.products.repository.ProductRepository;
 import com.renacer.renacer.app.users.models.UserModel;
 import com.renacer.renacer.app.users.repository.UserRepository;
 import com.renacer.renacer.error.exceptions.BadRequestException;
+import com.renacer.renacer.error.exceptions.PriceChangedException;
 import com.renacer.renacer.util.cloudinary.CloudinaryService;
 
 @ExtendWith(MockitoExtension.class)
@@ -70,6 +72,8 @@ class OrderServiceTest {
         p.setPrice(price);
         p.setSalePrice(salePrice);
         p.setSaleEndsAt(saleEndsAt);
+        p.setName("Vela " + id.toString().substring(0, 4));
+        p.setStock(10);
         return p;
     }
 
@@ -115,5 +119,76 @@ class OrderServiceTest {
         BadRequestException ex = assertThrows(BadRequestException.class, () -> orderService.saveOrder(order()));
         assertEquals("El pedido no tiene productos", ex.getMessage());
         verify(orderRepository, never()).save(any());
+    }
+
+    private ProductModel stub(double price, Integer stock) {
+        ProductModel p = product(UUID.randomUUID(), price, null, null);
+        p.setStock(stock);
+        when(productRepository.findById(p.getId())).thenReturn(Optional.of(p));
+        return p;
+    }
+
+    @Test
+    void rechazaItemSinProducto() {
+        BadRequestException ex = assertThrows(BadRequestException.class,
+                () -> orderService.saveOrder(order(item(null, 1))));
+        assertEquals("Cada ítem del pedido debe indicar un producto", ex.getMessage());
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void rechazaProductoSinPrecio() {
+        ProductModel sinPrecio = stub(1000.0, 10);
+        sinPrecio.setPrice(null);
+        assertNull(sinPrecio.getFinalPrice());
+        assertThrows(BadRequestException.class, () -> orderService.saveOrder(order(item(sinPrecio.getId(), 1))));
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void rechazaProductoAgotadoOSinStockSuficiente() {
+        ProductModel agotado = stub(1000.0, 0);
+        ProductModel sinStockCargado = stub(1000.0, null);
+        ProductModel quedanDos = stub(1000.0, 2);
+
+        assertThrows(BadRequestException.class, () -> orderService.saveOrder(order(item(agotado.getId(), 1))));
+        assertThrows(BadRequestException.class, () -> orderService.saveOrder(order(item(sinStockCargado.getId(), 1))));
+        // Dos ítems del mismo producto (distinto aroma) suman 3 > 2 en stock.
+        BadRequestException ex = assertThrows(BadRequestException.class,
+                () -> orderService.saveOrder(order(item(quedanDos.getId(), 2), item(quedanDos.getId(), 1))));
+        assertEquals("Solo quedan 2 unidades de " + quedanDos.getName(), ex.getMessage());
+        assertThrows(BadRequestException.class,
+                () -> orderService.saveOrder(order(item(quedanDos.getId(), Integer.MAX_VALUE))));
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void rechazaSiElPrecioQueVioElClienteYaNoEsElVigente() {
+        OrderItemDTO vioOferta = item(ofertaVencida, 1);
+        vioOferta.setExpectedPrice(500.0);
+
+        PriceChangedException ex = assertThrows(PriceChangedException.class,
+                () -> orderService.saveOrder(order(vioOferta)));
+        assertEquals(1000.0, ex.getPrices().get(ofertaVencida));
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void aceptaElPedidoSiElPrecioEsperadoCoincide() {
+        OrderItemDTO vioOferta = item(enOferta, 1);
+        vioOferta.setExpectedPrice(5000.0);
+
+        assertEquals(5750f, orderService.saveOrder(order(vioOferta)).getTotal());
+    }
+
+    @Test
+    void redondeaImpuestosYTotalACentavos() {
+        ProductModel vela = stub(12.99, 10);
+
+        OrderModel saved = orderService.saveOrder(order(item(vela.getId(), 1)));
+
+        assertEquals(12.99f, saved.getSubTotal());
+        assertEquals(1.95f, saved.getTax());
+        assertEquals(14.94f, saved.getTotal());
     }
 }

@@ -1,7 +1,12 @@
 package com.renacer.renacer.app.orders.services;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.data.domain.Pageable;
@@ -22,6 +27,7 @@ import com.renacer.renacer.app.users.models.UserModel;
 import com.renacer.renacer.app.users.repository.UserRepository;
 import com.renacer.renacer.error.exceptions.BadRequestException;
 import com.renacer.renacer.error.exceptions.NotFoundException;
+import com.renacer.renacer.error.exceptions.PriceChangedException;
 import com.renacer.renacer.util.cloudinary.CloudinaryService;
 
 import lombok.AllArgsConstructor;
@@ -29,8 +35,8 @@ import lombok.AllArgsConstructor;
 @Service
 @AllArgsConstructor
 public class OrderService {
-    /** IVA aplicado sobre el subtotal. */
-    static final double TAX_RATE = 0.15;
+    /** IVA aplicado sobre el subtotal. El front solo lo usa para mostrar un estimado. */
+    static final BigDecimal TAX_RATE = new BigDecimal("0.15");
 
     private final OrderRepository orderRepository;
     private final OrderProofOfPaymentRepository orderProofOfPaymentRepository;
@@ -61,6 +67,9 @@ public class OrderService {
         if (requested == null || requested.isEmpty()) {
             throw new BadRequestException("El pedido no tiene productos");
         }
+        if (requested.stream().anyMatch(item -> item.getProduct() == null)) {
+            throw new BadRequestException("Cada ítem del pedido debe indicar un producto");
+        }
         if (requested.stream().anyMatch(item -> item.getQuantity() <= 0)) {
             throw new BadRequestException("La cantidad de cada producto debe ser mayor a cero");
         }
@@ -69,21 +78,64 @@ public class OrderService {
 
         // set Usuario
         UserModel userModel = userRepository.findById(orderDTO.getUser())
-                .orElseThrow(() -> new NotFoundException("user", orderDTO.getUser().toString()));
+                .orElseThrow(() -> new NotFoundException("user", String.valueOf(orderDTO.getUser())));
         orderModel.setUser(userModel);
 
-        // Ítems con el precio vigente de cada producto (oferta incluida); el cliente no manda precios.
+        // Productos pedidos y cantidad total por producto (un mismo producto puede venir en varios
+        // ítems, con distinto color o aroma).
+        Map<UUID, ProductModel> products = new LinkedHashMap<>();
+        Map<UUID, Long> quantityByProduct = new HashMap<>();
+        for (OrderItemDTO item : requested) {
+            products.computeIfAbsent(item.getProduct(), id -> productRepository.findById(id)
+                    .orElseThrow(() -> new NotFoundException("Product", id.toString())));
+            quantityByProduct.merge(item.getProduct(), (long) item.getQuantity(), Long::sum);
+        }
+
+        // Precio vigente de cada producto (oferta incluida), tomado una sola vez para todo el pedido.
+        Map<UUID, BigDecimal> unitPrices = new HashMap<>();
+        for (ProductModel product : products.values()) {
+            Double finalPrice = product.getFinalPrice();
+            if (finalPrice == null) {
+                throw new BadRequestException(product.getName() + " no está disponible");
+            }
+            long stock = product.getStock() == null ? 0 : product.getStock();
+            if (quantityByProduct.get(product.getId()) > stock) {
+                throw new BadRequestException(stock == 0
+                        ? product.getName() + " está agotado"
+                        : "Solo quedan " + stock + " unidades de " + product.getName());
+            }
+            unitPrices.put(product.getId(), money(finalPrice));
+        }
+
+        // Si el cliente mandó el precio que vio y ya no es el vigente, no se crea el pedido.
+        List<String> changed = new ArrayList<>();
+        for (OrderItemDTO item : requested) {
+            ProductModel product = products.get(item.getProduct());
+            if (item.getExpectedPrice() != null
+                    && money(item.getExpectedPrice()).compareTo(unitPrices.get(product.getId())) != 0
+                    && !changed.contains(product.getName())) {
+                changed.add(product.getName());
+            }
+        }
+        if (!changed.isEmpty()) {
+            Map<UUID, Double> current = new HashMap<>();
+            unitPrices.forEach((id, price) -> current.put(id, price.doubleValue()));
+            String who = changed.size() == 1
+                    ? "El precio de " + changed.get(0) + " cambió"
+                    : "Los precios de " + String.join(", ", changed) + " cambiaron";
+            throw new PriceChangedException(who + ". Revisá el total antes de confirmar.", current);
+        }
+
         List<OrderItemsModel> orderItemsModels = new ArrayList<>();
-        double subTotal = 0;
-        int itemsInOrder = 0;
+        BigDecimal subTotal = BigDecimal.ZERO;
+        long itemsInOrder = 0;
         for (OrderItemDTO orderItemDTO : requested) {
-            ProductModel productModel = productRepository.findById(orderItemDTO.getProduct())
-                    .orElseThrow(() -> new NotFoundException("Product", orderItemDTO.getProduct().toString()));
+            ProductModel productModel = products.get(orderItemDTO.getProduct());
+            BigDecimal unitPrice = unitPrices.get(productModel.getId());
             OrderItemsModel orderItems = new OrderItemsModel();
             orderItems.setQuantity(orderItemDTO.getQuantity());
-            double unitPrice = productModel.getFinalPrice();
-            orderItems.setPrice((float) unitPrice);
-            subTotal += unitPrice * orderItemDTO.getQuantity();
+            orderItems.setPrice(unitPrice.floatValue());
+            subTotal = subTotal.add(unitPrice.multiply(BigDecimal.valueOf(orderItemDTO.getQuantity())));
             itemsInOrder += orderItemDTO.getQuantity();
             orderItems.setColor(orderItemDTO.getColor());
             orderItems.setAroma(orderItemDTO.getAroma());
@@ -92,11 +144,12 @@ public class OrderService {
             orderItemsModels.add(orderItems);
         }
         orderModel.setOrderItems(orderItemsModels);
-        double tax = subTotal * TAX_RATE;
-        orderModel.setSubTotal((float) subTotal);
-        orderModel.setTax((float) tax);
-        orderModel.setTotal((float) (subTotal + tax));
-        orderModel.setItemsInOrder(itemsInOrder);
+        BigDecimal tax = money(subTotal.multiply(TAX_RATE));
+        orderModel.setSubTotal(subTotal.floatValue());
+        orderModel.setTax(tax.floatValue());
+        orderModel.setTotal(subTotal.add(tax).floatValue());
+        // Acotado por el stock de cada producto, así que entra en un int.
+        orderModel.setItemsInOrder(Math.toIntExact(itemsInOrder));
 
         // set address
         orderModel.setOrderAddress(orderDTO.getOrderAddress());
@@ -137,6 +190,15 @@ public class OrderService {
         OrderModel orderModel = findOrderById(id);
         orderModel.setControlled(estado);
         return orderRepository.save(orderModel);
+    }
+
+    /** Redondea a centavos (HALF_UP). */
+    private static BigDecimal money(double value) {
+        return money(BigDecimal.valueOf(value));
+    }
+
+    private static BigDecimal money(BigDecimal value) {
+        return value.setScale(2, RoundingMode.HALF_UP);
     }
 
     /*
