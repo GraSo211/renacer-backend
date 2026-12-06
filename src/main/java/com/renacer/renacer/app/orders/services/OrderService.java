@@ -20,6 +20,7 @@ import com.renacer.renacer.app.products.models.ProductModel;
 import com.renacer.renacer.app.products.repository.ProductRepository;
 import com.renacer.renacer.app.users.models.UserModel;
 import com.renacer.renacer.app.users.repository.UserRepository;
+import com.renacer.renacer.error.exceptions.BadRequestException;
 import com.renacer.renacer.error.exceptions.NotFoundException;
 import com.renacer.renacer.util.cloudinary.CloudinaryService;
 
@@ -28,6 +29,9 @@ import lombok.AllArgsConstructor;
 @Service
 @AllArgsConstructor
 public class OrderService {
+    /** IVA aplicado sobre el subtotal. */
+    static final double TAX_RATE = 0.15;
+
     private final OrderRepository orderRepository;
     private final OrderProofOfPaymentRepository orderProofOfPaymentRepository;
     private final CloudinaryService cloudinaryService;
@@ -53,25 +57,34 @@ public class OrderService {
 
     @Transactional
     public OrderModel saveOrder(OrderDTO orderDTO) {
+        List<OrderItemDTO> requested = orderDTO.getOrderItems();
+        if (requested == null || requested.isEmpty()) {
+            throw new BadRequestException("El pedido no tiene productos");
+        }
+        if (requested.stream().anyMatch(item -> item.getQuantity() <= 0)) {
+            throw new BadRequestException("La cantidad de cada producto debe ser mayor a cero");
+        }
+
         OrderModel orderModel = new OrderModel();
-        orderModel.setSubTotal(orderDTO.getSubTotal());
-        orderModel.setTax(orderDTO.getTax());
-        orderModel.setTotal(orderDTO.getTotal());
-        orderModel.setItemsInOrder(orderDTO.getItemsInOrder());
 
         // set Usuario
         UserModel userModel = userRepository.findById(orderDTO.getUser())
                 .orElseThrow(() -> new NotFoundException("user", orderDTO.getUser().toString()));
         orderModel.setUser(userModel);
 
-        // set order item
+        // Ítems con el precio vigente de cada producto (oferta incluida); el cliente no manda precios.
         List<OrderItemsModel> orderItemsModels = new ArrayList<>();
-        for (OrderItemDTO orderItemDTO : orderDTO.getOrderItems()) {
+        double subTotal = 0;
+        int itemsInOrder = 0;
+        for (OrderItemDTO orderItemDTO : requested) {
             ProductModel productModel = productRepository.findById(orderItemDTO.getProduct())
                     .orElseThrow(() -> new NotFoundException("Product", orderItemDTO.getProduct().toString()));
             OrderItemsModel orderItems = new OrderItemsModel();
             orderItems.setQuantity(orderItemDTO.getQuantity());
-            orderItems.setPrice(orderItemDTO.getPrice());
+            double unitPrice = productModel.getFinalPrice();
+            orderItems.setPrice((float) unitPrice);
+            subTotal += unitPrice * orderItemDTO.getQuantity();
+            itemsInOrder += orderItemDTO.getQuantity();
             orderItems.setColor(orderItemDTO.getColor());
             orderItems.setAroma(orderItemDTO.getAroma());
             orderItems.setProduct(productModel);
@@ -79,6 +92,11 @@ public class OrderService {
             orderItemsModels.add(orderItems);
         }
         orderModel.setOrderItems(orderItemsModels);
+        double tax = subTotal * TAX_RATE;
+        orderModel.setSubTotal((float) subTotal);
+        orderModel.setTax((float) tax);
+        orderModel.setTotal((float) (subTotal + tax));
+        orderModel.setItemsInOrder(itemsInOrder);
 
         // set address
         orderModel.setOrderAddress(orderDTO.getOrderAddress());

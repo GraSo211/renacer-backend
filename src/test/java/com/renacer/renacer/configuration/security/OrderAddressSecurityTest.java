@@ -175,6 +175,16 @@ class OrderAddressSecurityTest {
     }
 
     @Test
+    void ignoraPreciosYTotalesQueMandeElCliente() throws Exception {
+        // Un front desactualizado todavía manda precios: se ignoran (los calcula el backend) en vez de fallar.
+        String cuerpo = "{\"subTotal\":1,\"tax\":0,\"total\":1,\"itemsInOrder\":1,"
+                + "\"orderItems\":[{\"product\":\"" + UUID.randomUUID() + "\",\"quantity\":1,\"price\":1}]}";
+        mvc.perform(post("/api/orders/").with(clienteLogueado())
+                .contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
     void clienteNoPuedeTocarDireccionAjena() throws Exception {
         mvc.perform(get("/api/address/user/" + otro.getId()).with(clienteLogueado())).andExpect(status().isForbidden());
         mvc.perform(put("/api/address/" + otro.getId()).with(clienteLogueado())
