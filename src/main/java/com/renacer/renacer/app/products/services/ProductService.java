@@ -206,6 +206,9 @@ public class ProductService {
         if (salePrice == null) {
             return;
         }
+        if (salePrice <= 0) {
+            throw new BadRequestException("El precio de oferta debe ser mayor a cero");
+        }
         if (dto.getPrice() != null && salePrice >= dto.getPrice()) {
             throw new BadRequestException("El precio de oferta debe ser menor al precio");
         }

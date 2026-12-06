@@ -82,6 +82,15 @@ class ProductServiceTest {
     }
 
     @Test
+    void rechazaPrecioDeOfertaCeroONegativo() {
+        BadRequestException ex = assertThrows(BadRequestException.class,
+                () -> productService.saveProduct(dto(100.0, 0.0), List.of()));
+        assertEquals("El precio de oferta debe ser mayor a cero", ex.getMessage());
+        assertThrows(BadRequestException.class, () -> productService.saveProduct(dto(100.0, -5.0), List.of()));
+        verify(productRepository, never()).save(any());
+    }
+
+    @Test
     void rechazaFinAnteriorAlInicio() {
         ProductModelInputDTO dto = dto(100.0, 80.0);
         dto.setSaleStartsAt(Instant.parse("2026-12-10T00:00:00Z"));
