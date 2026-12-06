@@ -1,35 +1,27 @@
 package com.renacer.renacer.app.payments.mercado_pago.models;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-@AllArgsConstructor
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * Cuerpo del webhook de Mercado Pago. Solo se usan el tipo y el id del recurso;
+ * el resto de los campos se ignora.
+ */
 @Data
+@NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Notification {
 
-    private long id;
-
-    private boolean liveMode;
     private String type;
-
-    private String dateCreated;
-
-    private long userId;
-
-    private String apiVersion;
     private String action;
-    private Data data;
+    private Resource data;
 
-    public static class Data {
-        private long id;
-
-        public long getId() {
-            return id;
-        }
-
-        public void setId(long id) {
-            this.id = id;
-        }
-
+    @Data
+    @NoArgsConstructor
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class Resource {
+        private String id;
     }
 }
