@@ -2,15 +2,18 @@ package com.renacer.renacer.app.products.filters;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 
 import org.springframework.data.jpa.domain.Specification;
 
 import com.renacer.renacer.app.fragrances.models.FragranceModel;
-import com.renacer.renacer.app.products.models.ProductBadge;
+import com.renacer.renacer.app.products.models.ProductPromo;
 import com.renacer.renacer.app.products.models.ProductModel;
 
 import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -23,16 +26,18 @@ public final class ProductSpecifications {
 
     public static Specification<ProductModel> from(ProductFilter filter) {
         return (root, query, cb) -> {
+            // Un único "ahora" por consulta, para que todos los predicados de fecha coincidan.
+            Instant now = Instant.now();
             List<Predicate> predicates = new ArrayList<>();
 
             if (notEmpty(filter.categories())) {
                 predicates.add(root.get("category").in(filter.categories()));
             }
             if (filter.minPrice() != null) {
-                predicates.add(cb.greaterThanOrEqualTo(root.get("price"), filter.minPrice()));
+                predicates.add(cb.greaterThanOrEqualTo(finalPrice(root, cb, now), filter.minPrice()));
             }
             if (filter.maxPrice() != null) {
-                predicates.add(cb.lessThanOrEqualTo(root.get("price"), filter.maxPrice()));
+                predicates.add(cb.lessThanOrEqualTo(finalPrice(root, cb, now), filter.maxPrice()));
             }
             if (notEmpty(filter.fragranceIds())) {
                 // Subconsulta en vez de JOIN: un producto con varios aromas no se repite
@@ -48,7 +53,7 @@ public final class ProductSpecifications {
             if (notEmpty(filter.promos())) {
                 predicates.add(cb.or(filter.promos().stream()
                         .distinct()
-                        .map(promo -> promoPredicate(promo, root, cb))
+                        .map(promo -> promoPredicate(promo, root, cb, now))
                         .toArray(Predicate[]::new)));
             }
             if (notEmpty(filter.availability()) && filter.availability().stream().distinct().count() == 1) {
@@ -60,14 +65,34 @@ public final class ProductSpecifications {
         };
     }
 
-    private static Predicate promoPredicate(Promo promo, Root<ProductModel> root, CriteriaBuilder cb) {
+    /** Mismas reglas que ProductPromo, en SQL. */
+    private static Predicate promoPredicate(Promo promo, Root<ProductModel> root, CriteriaBuilder cb, Instant now) {
         return switch (promo) {
-            case NUEVO -> cb.equal(root.get("badge"), ProductBadge.NUEVO);
-            case OFERTA -> cb.or(
-                    cb.equal(root.get("badge"), ProductBadge.OFERTA),
-                    cb.and(cb.isNotNull(root.get("salePrice")),
-                            cb.lessThan(root.<Double>get("salePrice"), root.<Double>get("price"))));
+            case NUEVO -> isNew(root, cb, now);
+            case OFERTA -> onSale(root, cb, now);
         };
+    }
+
+    private static Predicate isNew(Root<ProductModel> root, CriteriaBuilder cb, Instant now) {
+        Date defaultSince = Date.from(now.minus(ProductPromo.NEW_DURATION));
+        return cb.or(
+                cb.and(cb.isNotNull(root.get("newUntil")), cb.greaterThan(root.<Instant>get("newUntil"), now)),
+                cb.and(cb.isNull(root.get("newUntil")), cb.greaterThan(root.<Date>get("created_at"), defaultSince)));
+    }
+
+    private static Predicate onSale(Root<ProductModel> root, CriteriaBuilder cb, Instant now) {
+        return cb.and(
+                cb.isNotNull(root.get("salePrice")),
+                cb.lessThan(root.<Double>get("salePrice"), root.<Double>get("price")),
+                cb.or(cb.isNull(root.get("saleStartsAt")),
+                        cb.lessThanOrEqualTo(root.<Instant>get("saleStartsAt"), now)),
+                cb.or(cb.isNull(root.get("saleEndsAt")), cb.greaterThan(root.<Instant>get("saleEndsAt"), now)));
+    }
+
+    private static Expression<Double> finalPrice(Root<ProductModel> root, CriteriaBuilder cb, Instant now) {
+        return cb.<Double>selectCase()
+                .when(onSale(root, cb, now), root.<Double>get("salePrice"))
+                .otherwise(root.<Double>get("price"));
     }
 
     private static Predicate availabilityPredicate(Availability availability, Root<ProductModel> root,

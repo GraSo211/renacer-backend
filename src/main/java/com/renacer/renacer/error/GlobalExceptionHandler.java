@@ -19,6 +19,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import com.renacer.renacer.error.exceptions.FileUploadException;
+import com.renacer.renacer.error.exceptions.BadRequestException;
 import com.renacer.renacer.error.exceptions.NotFoundException;
 
 
@@ -41,6 +42,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("message", exception.getMessage());
         body.put("path", request.getDescription(false).replace("uri=", ""));
 
+        return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<Object> handleBadRequest(BadRequestException ex, WebRequest request) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", System.currentTimeMillis());
+        body.put("status", HttpStatus.BAD_REQUEST.value());
+        body.put("error", "Bad request.");
+        body.put("message", ex.getMessage());
+        body.put("path", request.getDescription(false).replace("uri=", ""));
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 

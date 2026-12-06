@@ -1,5 +1,7 @@
 package com.renacer.renacer.app.products.models;
 
+import java.time.Instant;
+
 import java.util.List;
 
 import jakarta.validation.constraints.NotBlank;
@@ -28,9 +30,13 @@ public class ProductModelInputDTO {
 
     Boolean featured;
 
-    ProductBadge badge;
-
     Double salePrice;
+
+    Instant saleStartsAt;
+
+    Instant saleEndsAt;
+
+    Instant newUntil;
 
     List<Integer> fragranceIds;
 }

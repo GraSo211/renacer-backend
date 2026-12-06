@@ -1,5 +1,10 @@
 package com.renacer.renacer.app.products.models;
 
+import java.time.Instant;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.Transient;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -60,10 +65,16 @@ public class ProductModel {
 
     private Boolean featured = false;
 
-    @Enumerated(EnumType.STRING)
-    private ProductBadge badge;
-
     private Double salePrice;
+
+    /** Inicio de la oferta. Nulo: la oferta rige desde ya. */
+    private Instant saleStartsAt;
+
+    /** Fin de la oferta (exclusivo). Nulo: la oferta no vence. */
+    private Instant saleEndsAt;
+
+    /** Hasta cuándo se muestra como nuevo. Nulo: alta + 30 días. */
+    private Instant newUntil;
 
     @ManyToMany
     @JoinTable(name = "product_fragrances", joinColumns = @JoinColumn(name = "product_id"), inverseJoinColumns = @JoinColumn(name = "fragrance_id"))
@@ -75,5 +86,31 @@ public class ProductModel {
     private Date created_at;
     @UpdateTimestamp
     private Date updated_at;
+
+    // Estado calculado en cada lectura: no se guarda, así vence solo.
+
+    @Transient
+    @JsonProperty("isNew")
+    public boolean getIsNew() {
+        return ProductPromo.isNew(created_at != null ? created_at.toInstant() : null, newUntil, Instant.now());
+    }
+
+    @Transient
+    @JsonProperty("onSale")
+    public boolean getOnSale() {
+        return ProductPromo.onSale(price, salePrice, saleStartsAt, saleEndsAt, Instant.now());
+    }
+
+    @Transient
+    @JsonProperty("finalPrice")
+    public Double getFinalPrice() {
+        return price == null ? null : ProductPromo.finalPrice(price, salePrice, saleStartsAt, saleEndsAt, Instant.now());
+    }
+
+    @Transient
+    @JsonProperty("saleStatus")
+    public SaleStatus getSaleStatus() {
+        return ProductPromo.saleStatus(price, salePrice, saleStartsAt, saleEndsAt, Instant.now());
+    }
 
 }
