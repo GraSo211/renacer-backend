@@ -39,6 +39,7 @@ public class SecurityConfig {
                     request.requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll();
                     request.requestMatchers(HttpMethod.GET, "/api/products/**").permitAll();
                     request.requestMatchers(HttpMethod.GET, "/api/fragrances/**").permitAll();
+                    request.requestMatchers(HttpMethod.GET, "/api/faqs/**").permitAll();
                     // Reseñas: leerlas es público; escribir, ver la propia o borrar exige sesión
                     // y el servicio comprueba la compra y la autoría.
                     request.requestMatchers(HttpMethod.GET, "/api/reviews/product/*").permitAll();
@@ -61,6 +62,11 @@ public class SecurityConfig {
                     request.requestMatchers(HttpMethod.POST, "/api/fragrances/**").hasAuthority("ADMIN");
                     request.requestMatchers(HttpMethod.PUT, "/api/fragrances/**").hasAuthority("ADMIN");
                     request.requestMatchers(HttpMethod.DELETE, "/api/fragrances/**").hasAuthority("ADMIN");
+
+                    // Preguntas frecuentes
+                    request.requestMatchers(HttpMethod.POST, "/api/faqs/**").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.PUT, "/api/faqs/**").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.DELETE, "/api/faqs/**").hasAuthority("ADMIN");
 
                     // Products
                     request.requestMatchers(HttpMethod.POST, "/api/products/**").hasAuthority("ADMIN");
