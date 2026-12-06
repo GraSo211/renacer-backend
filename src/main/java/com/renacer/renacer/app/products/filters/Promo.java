@@ -1,8 +1,8 @@
 package com.renacer.renacer.app.products.filters;
 
 public enum Promo {
-    /** Productos con el badge NUEVO. */
+    /** Productos dentro de su período de novedad (newUntil, o alta + 30 días). */
     NUEVO,
-    /** Productos con el badge OFERTA o con un precio de oferta menor al precio normal. */
+    /** Productos con una oferta vigente ahora (precio menor y dentro de sus fechas). */
     OFERTA
 }

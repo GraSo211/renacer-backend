@@ -1,8 +1,6 @@
 package com.renacer.renacer.app.products.services;
 
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -19,11 +17,11 @@ import com.renacer.renacer.app.fragrances.repository.FragranceRepository;
 import com.renacer.renacer.app.products.filters.ProductFilter;
 import com.renacer.renacer.app.products.filters.ProductSpecifications;
 import com.renacer.renacer.app.products.models.Category;
-import com.renacer.renacer.app.products.models.ProductBadge;
 import com.renacer.renacer.app.products.models.ProductModel;
 import com.renacer.renacer.app.products.models.ProductModelInputDTO;
 import com.renacer.renacer.app.products.repository.ProductRepository;
 import com.renacer.renacer.app.products.search.ProductSearchEngine;
+import com.renacer.renacer.error.exceptions.BadRequestException;
 import com.renacer.renacer.error.exceptions.NotFoundException;
 import com.renacer.renacer.util.cloudinary.CloudinaryService;
 
@@ -110,6 +108,7 @@ public class ProductService {
     }
 
     public ProductModel saveProduct(ProductModelInputDTO productModelInputDTO, List<MultipartFile> images) {
+        validatePromo(productModelInputDTO);
 
         List<String> arrayImage = new ArrayList<>();
         for (int i = 0; i < images.size(); i++) {
@@ -127,14 +126,16 @@ public class ProductService {
         productModel.setStock(productModelInputDTO.getStock());
         productModel.setFeatured(productModelInputDTO.getFeatured() != null ? productModelInputDTO.getFeatured() : false);
         productModel.setSalePrice(productModelInputDTO.getSalePrice());
+        productModel.setSaleStartsAt(productModelInputDTO.getSaleStartsAt());
+        productModel.setSaleEndsAt(productModelInputDTO.getSaleEndsAt());
+        productModel.setNewUntil(productModelInputDTO.getNewUntil());
         productModel.setFragrances(resolveFragrances(productModelInputDTO.getFragranceIds()));
-        productModel.setBadge(deriveBadge(productModelInputDTO.getBadge(), productModelInputDTO.getSalePrice(),
-                productModelInputDTO.getPrice(), null));
 
         return productRepository.save(productModel);
     }
 
     public ProductModel updateProduct(UUID id, ProductModelInputDTO productModelDTO, List<MultipartFile> images) {
+        validatePromo(productModelDTO);
 
         // buscamos producto
         ProductModel product = findProduct(id);
@@ -157,9 +158,10 @@ public class ProductService {
         product.setStock(productModelDTO.getStock());
         product.setFeatured(productModelDTO.getFeatured() != null ? productModelDTO.getFeatured() : false);
         product.setSalePrice(productModelDTO.getSalePrice());
+        product.setSaleStartsAt(productModelDTO.getSaleStartsAt());
+        product.setSaleEndsAt(productModelDTO.getSaleEndsAt());
+        product.setNewUntil(productModelDTO.getNewUntil());
         product.setFragrances(resolveFragrances(productModelDTO.getFragranceIds()));
-        product.setBadge(deriveBadge(productModelDTO.getBadge(), productModelDTO.getSalePrice(),
-                productModelDTO.getPrice(), product.getCreated_at()));
 
         return productRepository.save(product);
 
@@ -198,23 +200,19 @@ public class ProductService {
         return fragrances;
     }
 
-    private ProductBadge deriveBadge(ProductBadge explicitBadge, Double salePrice, Double price, Date createdAt) {
-        if (explicitBadge != null) {
-            return explicitBadge;
+    /** Sin precio de oferta no se valida nada: las fechas sueltas no tienen efecto. */
+    private void validatePromo(ProductModelInputDTO dto) {
+        Double salePrice = dto.getSalePrice();
+        if (salePrice == null) {
+            return;
         }
-        if (salePrice != null && price != null && salePrice < price) {
-            return ProductBadge.OFERTA;
+        if (dto.getPrice() != null && salePrice >= dto.getPrice()) {
+            throw new BadRequestException("El precio de oferta debe ser menor al precio");
         }
-        if (createdAt != null && isWithinDays(createdAt, 30)) {
-            return ProductBadge.NUEVO;
+        if (dto.getSaleStartsAt() != null && dto.getSaleEndsAt() != null
+                && !dto.getSaleEndsAt().isAfter(dto.getSaleStartsAt())) {
+            throw new BadRequestException("La fecha de fin de la oferta debe ser posterior a la de inicio");
         }
-        return null;
-    }
-
-    private boolean isWithinDays(Date date, int days) {
-        Calendar calendar = Calendar.getInstance();
-        calendar.add(Calendar.DAY_OF_YEAR, -days);
-        return !date.before(calendar.getTime());
     }
 
     public String extractPublicId(String url) {
