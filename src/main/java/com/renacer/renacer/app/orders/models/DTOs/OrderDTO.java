@@ -8,15 +8,15 @@ import com.renacer.renacer.app.orders.models.OrderAddressModel;
 import lombok.Data;
 
 @Data
+/**
+ * Pedido tal como lo envía el cliente. Precios, subtotal, impuestos y total no se aceptan:
+ * los calcula OrderService con el precio vigente de cada producto.
+ */
 public class OrderDTO {
 
-    private float subTotal;
 
-    private float tax;
 
-    private float total;
 
-    private int itemsInOrder;
 
     private boolean isPaid = false;
 
