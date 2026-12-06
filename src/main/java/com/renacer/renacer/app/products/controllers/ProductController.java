@@ -20,6 +20,9 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.renacer.renacer.app.products.filters.Availability;
+import com.renacer.renacer.app.products.filters.ProductFilter;
+import com.renacer.renacer.app.products.filters.Promo;
 import com.renacer.renacer.app.products.models.Category;
 import com.renacer.renacer.app.products.models.DeleteImageDTO;
 import com.renacer.renacer.app.products.models.ProductModel;
@@ -58,16 +61,20 @@ public class ProductController {
         return new ResponseEntity<>(products, HttpStatus.OK);
     }
 
+    /**
+     * Listado del catálogo. category, fragranceId, promo y availability aceptan varios valores
+     * (?category=ENVASE&category=MOLDE o ?category=ENVASE,MOLDE).
+     */
     @GetMapping("/paginated")
     public ResponseEntity<Iterable<ProductModel>> getAllProducts(Pageable pageable,
-            @RequestParam(required = false) Category category,
+            @RequestParam(required = false) List<Category> category,
             @RequestParam(required = false) Double minPrice,
             @RequestParam(required = false) Double maxPrice,
-            @RequestParam(required = false) Integer fragranceId) {
-        if (category != null || minPrice != null || maxPrice != null || fragranceId != null) {
-            return ResponseEntity.ok(productService.filterProducts(category, minPrice, maxPrice, fragranceId, pageable));
-        }
-        return ResponseEntity.ok(productService.findAllProductsPaginated(pageable));
+            @RequestParam(required = false) List<Integer> fragranceId,
+            @RequestParam(required = false) List<Promo> promo,
+            @RequestParam(required = false) List<Availability> availability) {
+        ProductFilter filter = new ProductFilter(category, minPrice, maxPrice, fragranceId, promo, availability);
+        return ResponseEntity.ok(productService.filterProducts(filter, pageable));
     }
 
     @GetMapping("/search")

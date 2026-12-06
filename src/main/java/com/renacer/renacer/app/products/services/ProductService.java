@@ -16,6 +16,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.github.slugify.Slugify;
 import com.renacer.renacer.app.fragrances.models.FragranceModel;
 import com.renacer.renacer.app.fragrances.repository.FragranceRepository;
+import com.renacer.renacer.app.products.filters.ProductFilter;
+import com.renacer.renacer.app.products.filters.ProductSpecifications;
 import com.renacer.renacer.app.products.models.Category;
 import com.renacer.renacer.app.products.models.ProductBadge;
 import com.renacer.renacer.app.products.models.ProductModel;
@@ -37,11 +39,6 @@ public class ProductService {
 
     public Iterable<ProductModel> findAllProducts() {
         Iterable<ProductModel> productsModel = productRepository.findAll();
-        return productsModel;
-    }
-
-    public Iterable<ProductModel> findAllProductsPaginated(Pageable pageable) {
-        Iterable<ProductModel> productsModel = productRepository.findAllProductsPaginated(pageable);
         return productsModel;
     }
 
@@ -81,9 +78,8 @@ public class ProductService {
         return productRepository.findByFeaturedTrue(pageable);
     }
 
-    public Page<ProductModel> filterProducts(Category category, Double minPrice, Double maxPrice, Integer fragranceId,
-            Pageable pageable) {
-        return productRepository.filterProducts(category, minPrice, maxPrice, fragranceId, pageable);
+    public Page<ProductModel> filterProducts(ProductFilter filter, Pageable pageable) {
+        return productRepository.findAll(ProductSpecifications.from(filter), pageable);
     }
 
     public ProductModel findProduct(UUID id) {
