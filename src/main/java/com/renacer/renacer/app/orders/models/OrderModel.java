@@ -74,6 +74,11 @@ public class OrderModel {
 
     private boolean isControlled = false;
 
+    /** Cupón aplicado, si lo hubo. Los precios de los ítems ya incluyen el descuento. */
+    private String couponCode;
+
+    private Integer discountPercent;
+
     /** Los pedidos anteriores a este campo quedan en null en la base: se leen como RECEIVED. */
     @Enumerated(EnumType.STRING)
     private OrderStatus status = OrderStatus.RECEIVED;

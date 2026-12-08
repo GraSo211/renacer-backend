@@ -55,6 +55,10 @@ public class SecurityConfig {
                     request.requestMatchers(HttpMethod.PUT, "/api/orders/id/*/status/*").hasAuthority("ADMIN");
                     request.requestMatchers("/api/orders/**").authenticated();
 
+                    // Cupones: cualquier usuario con sesión puede comprobar un código; el resto es del admin.
+                    request.requestMatchers(HttpMethod.GET, "/api/coupons/validate/*").authenticated();
+                    request.requestMatchers("/api/coupons/**").hasAuthority("ADMIN");
+
                     // Direcciones: el listado completo solo admin; el resto con sesión y control de dueño.
                     request.requestMatchers(HttpMethod.GET, "/api/address/").hasAuthority("ADMIN");
                     request.requestMatchers("/api/address/**").authenticated();

@@ -49,6 +49,8 @@ class OrderServiceTest {
     private UserRepository userRepository;
     @Mock
     private ProductRepository productRepository;
+    @Mock
+    private com.renacer.renacer.app.coupons.services.CouponService couponService;
 
     @InjectMocks
     private OrderService orderService;
@@ -190,5 +192,57 @@ class OrderServiceTest {
         assertEquals(12.99f, saved.getSubTotal());
         assertEquals(1.95f, saved.getTax());
         assertEquals(14.94f, saved.getTotal());
+    }
+
+    private com.renacer.renacer.app.coupons.models.CouponModel coupon(String code, int percent) {
+        com.renacer.renacer.app.coupons.models.CouponModel c = new com.renacer.renacer.app.coupons.models.CouponModel();
+        c.setCode(code);
+        c.setPercent(percent);
+        return c;
+    }
+
+    @Test
+    void aplicaElCuponAlPrecioUnitarioDeCadaItem() {
+        when(couponService.redeem("PROMO10")).thenReturn(coupon("PROMO10", 10));
+        OrderDTO dto = order(item(enOferta, 2), item(ofertaVencida, 1));
+        dto.setCouponCode("PROMO10");
+
+        OrderModel saved = orderService.saveOrder(dto);
+
+        assertEquals(4500f, saved.getOrderItems().get(0).getPrice());
+        assertEquals(900f, saved.getOrderItems().get(1).getPrice());
+        assertEquals(9900f, saved.getSubTotal());
+        assertEquals(1485f, saved.getTax());
+        assertEquals(11385f, saved.getTotal());
+        assertEquals("PROMO10", saved.getCouponCode());
+        assertEquals(10, saved.getDiscountPercent());
+    }
+
+    @Test
+    void sinCuponNoSeToca() {
+        OrderModel saved = orderService.saveOrder(order(item(enOferta, 1)));
+        assertEquals(null, saved.getCouponCode());
+        assertEquals(null, saved.getDiscountPercent());
+        verify(couponService, never()).redeem(any());
+    }
+
+    @Test
+    void cuponInvalidoCortaElPedido() {
+        when(couponService.redeem("VIEJO")).thenThrow(new BadRequestException("El cupón no existe o ya no está vigente"));
+        OrderDTO dto = order(item(enOferta, 1));
+        dto.setCouponCode("VIEJO");
+
+        assertThrows(BadRequestException.class, () -> orderService.saveOrder(dto));
+        verify(orderRepository, never()).save(any());
+    }
+
+    @Test
+    void elDescuentoRedondeaACentavos() {
+        assertEquals(new java.math.BigDecimal("9.60"),
+                OrderService.discountedUnitPrice(new java.math.BigDecimal("10.10"), 5));
+        assertEquals(new java.math.BigDecimal("33.49"),
+                OrderService.discountedUnitPrice(new java.math.BigDecimal("49.99"), 33));
+        assertEquals(new java.math.BigDecimal("100.00"),
+                OrderService.discountedUnitPrice(new java.math.BigDecimal("100.00"), 0));
     }
 }

@@ -23,4 +23,7 @@ public class OrderDTO {
     private OrderAddressModel orderAddress;
 
     private boolean controlled = false;
+
+    /** Código de cupón opcional; el descuento lo define el cupón, no el cliente. */
+    private String couponCode;
 }

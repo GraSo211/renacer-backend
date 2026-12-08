@@ -17,6 +17,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.renacer.renacer.app.orders.models.DTOs.OrderDTO;
 import com.renacer.renacer.app.orders.models.DTOs.OrderItemDTO;
 import com.renacer.renacer.app.orders.models.OrderItemsModel;
+import com.renacer.renacer.app.coupons.models.CouponModel;
+import com.renacer.renacer.app.coupons.services.CouponService;
 import com.renacer.renacer.app.orders.models.OrderModel;
 import com.renacer.renacer.app.orders.models.OrderStatus;
 import com.renacer.renacer.app.orders.models.OrderProofOfPaymentModel;
@@ -44,6 +46,7 @@ public class OrderService {
     private final CloudinaryService cloudinaryService;
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
+    private final CouponService couponService;
 
     public Iterable<OrderModel> findAllOrders() {
         return orderRepository.findAll();
@@ -142,12 +145,24 @@ public class OrderService {
             throw new PriceChangedException(who + ". Revisá el total antes de confirmar.", current);
         }
 
+        // Cupón: se consume recién ahora, con el pedido ya validado. Si algo falla después,
+        // la transacción se deshace y el uso vuelve a quedar disponible.
+        int discountPercent = 0;
+        if (orderDTO.getCouponCode() != null && !orderDTO.getCouponCode().isBlank()) {
+            CouponModel coupon = couponService.redeem(orderDTO.getCouponCode());
+            discountPercent = coupon.getPercent();
+            orderModel.setCouponCode(coupon.getCode());
+            orderModel.setDiscountPercent(discountPercent);
+        }
+
         List<OrderItemsModel> orderItemsModels = new ArrayList<>();
         BigDecimal subTotal = BigDecimal.ZERO;
         long itemsInOrder = 0;
         for (OrderItemDTO orderItemDTO : requested) {
             ProductModel productModel = products.get(orderItemDTO.getProduct());
-            BigDecimal unitPrice = unitPrices.get(productModel.getId());
+            // El descuento se aplica al precio unitario de cada ítem: así el subtotal, los
+            // impuestos, el total y lo que cobra Mercado Pago salen siempre de los mismos números.
+            BigDecimal unitPrice = discountedUnitPrice(unitPrices.get(productModel.getId()), discountPercent);
             OrderItemsModel orderItems = new OrderItemsModel();
             orderItems.setQuantity(orderItemDTO.getQuantity());
             orderItems.setPrice(unitPrice.floatValue());
@@ -212,6 +227,13 @@ public class OrderService {
         OrderModel orderModel = findOrderById(id);
         orderModel.setStatus(status);
         return orderRepository.save(orderModel);
+    }
+
+    static BigDecimal discountedUnitPrice(BigDecimal unitPrice, int discountPercent) {
+        if (discountPercent <= 0) {
+            return unitPrice;
+        }
+        return money(unitPrice.multiply(BigDecimal.valueOf(100 - discountPercent)).divide(BigDecimal.valueOf(100)));
     }
 
     /** Redondea a centavos (HALF_UP). */
