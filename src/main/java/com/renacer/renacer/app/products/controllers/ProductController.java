@@ -127,6 +127,11 @@ public class ProductController {
         }
     }
 
+    @PutMapping("/{id}/stock/{stock}")
+    public ResponseEntity<ProductModel> putStock(@PathVariable UUID id, @PathVariable int stock) {
+        return ResponseEntity.ok(productService.updateStock(id, stock));
+    }
+
     @PutMapping("/{id}/delete-img")
     public ResponseEntity<ProductModel> deleteImageOnProduct(@PathVariable UUID id,
             @Valid @RequestBody DeleteImageDTO image) {

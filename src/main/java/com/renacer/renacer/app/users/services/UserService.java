@@ -10,6 +10,7 @@ import com.renacer.renacer.app.users.models.Role;
 import com.renacer.renacer.app.users.models.UserModel;
 import com.renacer.renacer.app.users.models.UserModelSafeData;
 import com.renacer.renacer.app.users.repository.UserRepository;
+import com.renacer.renacer.error.exceptions.BadRequestException;
 import com.renacer.renacer.error.exceptions.NotFoundException;
 
 import lombok.AllArgsConstructor;
@@ -26,6 +27,31 @@ public class UserService {
 
     public Iterable<UserModel> findAllPaginatedUsers(Pageable pageable) {
         return userRepository.findAllUsersPaginated(pageable);
+    }
+
+    public Iterable<UserModel> searchUsers(String role, String q, Pageable pageable) {
+        String normalizedRole = "ADMIN".equalsIgnoreCase(role) ? "ADMIN" : "USER".equalsIgnoreCase(role) ? "USER" : "";
+        String normalizedQuery = q == null ? "" : q.trim().toLowerCase();
+        return userRepository.searchUsers(normalizedRole, normalizedQuery, pageable);
+    }
+
+    /**
+     * Activa o desactiva una cuenta. Un administrador no puede desactivarse a sí
+     * mismo ni dejar al sistema sin administradores activos.
+     */
+    public UserModel updateUserActive(UUID id, boolean active, UUID currentUserId) {
+        UserModel user = findUserById(id);
+        if (!active) {
+            if (user.getId().equals(currentUserId)) {
+                throw new BadRequestException("No podés desactivar tu propia cuenta.");
+            }
+            if (user.getRole() == Role.ADMIN && user.isActive()
+                    && userRepository.countActiveAdmins() <= 1) {
+                throw new BadRequestException("Tiene que quedar al menos un administrador activo.");
+            }
+        }
+        user.setActive(active);
+        return userRepository.save(user);
     }
 
     public UserModel findUserByUsername(String username) {

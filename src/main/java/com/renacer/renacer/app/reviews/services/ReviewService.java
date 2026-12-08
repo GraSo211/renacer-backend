@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.renacer.renacer.app.orders.repository.OrderRepository;
 import com.renacer.renacer.app.products.models.ProductModel;
 import com.renacer.renacer.app.products.repository.ProductRepository;
+import com.renacer.renacer.app.reviews.models.AdminReviewDTO;
 import com.renacer.renacer.app.reviews.models.MyReviewDTO;
 import com.renacer.renacer.app.reviews.models.ReviewInputDTO;
 import com.renacer.renacer.app.reviews.models.ReviewModel;
@@ -30,6 +31,13 @@ public class ReviewService {
 
     public Page<ReviewModel> findByProduct(UUID productId, Pageable pageable) {
         return reviewRepository.findByProductId(productId, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<AdminReviewDTO> searchForAdmin(int rating, String q, Pageable pageable) {
+        int normalizedRating = rating >= 1 && rating <= 5 ? rating : 0;
+        String normalizedQuery = q == null ? "" : q.trim().toLowerCase();
+        return reviewRepository.searchReviews(normalizedRating, normalizedQuery, pageable).map(AdminReviewDTO::of);
     }
 
     public MyReviewDTO findMine(UUID productId, UserModel user) {

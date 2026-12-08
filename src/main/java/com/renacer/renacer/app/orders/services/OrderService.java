@@ -17,7 +17,10 @@ import org.springframework.web.multipart.MultipartFile;
 import com.renacer.renacer.app.orders.models.DTOs.OrderDTO;
 import com.renacer.renacer.app.orders.models.DTOs.OrderItemDTO;
 import com.renacer.renacer.app.orders.models.OrderItemsModel;
+import com.renacer.renacer.app.coupons.models.CouponModel;
+import com.renacer.renacer.app.coupons.services.CouponService;
 import com.renacer.renacer.app.orders.models.OrderModel;
+import com.renacer.renacer.app.orders.models.OrderStatus;
 import com.renacer.renacer.app.orders.models.OrderProofOfPaymentModel;
 import com.renacer.renacer.app.orders.repository.OrderProofOfPaymentRepository;
 import com.renacer.renacer.app.orders.repository.OrderRepository;
@@ -43,6 +46,7 @@ public class OrderService {
     private final CloudinaryService cloudinaryService;
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
+    private final CouponService couponService;
 
     public Iterable<OrderModel> findAllOrders() {
         return orderRepository.findAll();
@@ -50,6 +54,21 @@ public class OrderService {
 
     public Iterable<OrderModel> findAllPaginatedOrders(Pageable pageable) {
         return orderRepository.findAllOrdersPaginated(pageable);
+    }
+
+    /** Listado paginado del administrador, filtrado por estado y búsqueda. */
+    public Iterable<OrderModel> searchOrders(String status, String q, Pageable pageable) {
+        String normalizedStatus = switch (status == null ? "" : status.toUpperCase()) {
+            case "PENDING" -> "PENDING";
+            case "SETTLED" -> "SETTLED";
+            default -> "ALL";
+        };
+        String normalizedQuery = q == null ? "" : q.trim().toLowerCase();
+        return orderRepository.searchOrders(normalizedStatus, normalizedQuery, pageable);
+    }
+
+    public java.util.List<OrderProofOfPaymentModel> findProofsOfPayment(UUID orderId) {
+        return orderProofOfPaymentRepository.findByOrderId(orderId);
     }
 
     public OrderModel findOrderById(UUID id) {
@@ -126,12 +145,24 @@ public class OrderService {
             throw new PriceChangedException(who + ". Revisá el total antes de confirmar.", current);
         }
 
+        // Cupón: se consume recién ahora, con el pedido ya validado. Si algo falla después,
+        // la transacción se deshace y el uso vuelve a quedar disponible.
+        int discountPercent = 0;
+        if (orderDTO.getCouponCode() != null && !orderDTO.getCouponCode().isBlank()) {
+            CouponModel coupon = couponService.redeem(orderDTO.getCouponCode());
+            discountPercent = coupon.getPercent();
+            orderModel.setCouponCode(coupon.getCode());
+            orderModel.setDiscountPercent(discountPercent);
+        }
+
         List<OrderItemsModel> orderItemsModels = new ArrayList<>();
         BigDecimal subTotal = BigDecimal.ZERO;
         long itemsInOrder = 0;
         for (OrderItemDTO orderItemDTO : requested) {
             ProductModel productModel = products.get(orderItemDTO.getProduct());
-            BigDecimal unitPrice = unitPrices.get(productModel.getId());
+            // El descuento se aplica al precio unitario de cada ítem: así el subtotal, los
+            // impuestos, el total y lo que cobra Mercado Pago salen siempre de los mismos números.
+            BigDecimal unitPrice = discountedUnitPrice(unitPrices.get(productModel.getId()), discountPercent);
             OrderItemsModel orderItems = new OrderItemsModel();
             orderItems.setQuantity(orderItemDTO.getQuantity());
             orderItems.setPrice(unitPrice.floatValue());
@@ -190,6 +221,19 @@ public class OrderService {
         OrderModel orderModel = findOrderById(id);
         orderModel.setControlled(estado);
         return orderRepository.save(orderModel);
+    }
+
+    public OrderModel updateOrderStatus(UUID id, OrderStatus status) {
+        OrderModel orderModel = findOrderById(id);
+        orderModel.setStatus(status);
+        return orderRepository.save(orderModel);
+    }
+
+    static BigDecimal discountedUnitPrice(BigDecimal unitPrice, int discountPercent) {
+        if (discountPercent <= 0) {
+            return unitPrice;
+        }
+        return money(unitPrice.multiply(BigDecimal.valueOf(100 - discountPercent)).divide(BigDecimal.valueOf(100)));
     }
 
     /** Redondea a centavos (HALF_UP). */

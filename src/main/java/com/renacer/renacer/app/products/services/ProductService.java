@@ -182,6 +182,16 @@ public class ProductService {
 
     }
 
+    /** Cambia solo el stock, sin pasar por el formulario completo del producto. */
+    public ProductModel updateStock(UUID id, int stock) {
+        if (stock < 0) {
+            throw new BadRequestException("El stock no puede ser negativo");
+        }
+        ProductModel product = findProduct(id);
+        product.setStock(stock);
+        return productRepository.save(product);
+    }
+
     @Transactional
     public void deleteProduct(UUID id) {
         reviewRepository.deleteByProductId(id);

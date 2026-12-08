@@ -100,4 +100,11 @@ class ReviewSecurityTest {
                 .contentType(MediaType.APPLICATION_JSON).content("{\"rating\":7}"));
         assertEquals(400, s);
     }
+
+    @Test
+    void listadoDeModeracionSoloParaAdmin() throws Exception {
+        esperaRechazoSinSesion(get("/api/reviews/admin"));
+        assertEquals(403, codigo(get("/api/reviews/admin").with(user(CLIENTE_EMAIL).authorities(() -> "USER"))));
+        assertEquals(200, codigo(get("/api/reviews/admin").with(user("admin@mail.com").authorities(() -> "ADMIN"))));
+    }
 }

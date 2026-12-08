@@ -20,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.renacer.renacer.app.orders.models.DTOs.OrderDTO;
 import com.renacer.renacer.app.orders.models.OrderModel;
 import com.renacer.renacer.app.orders.models.OrderProofOfPaymentModel;
+import com.renacer.renacer.app.orders.models.OrderStatus;
 import com.renacer.renacer.app.orders.services.OrderService;
 import com.renacer.renacer.configuration.security.CurrentUser;
 
@@ -41,8 +42,17 @@ public class OrderController {
 
     @GetMapping("/paginated")
     public ResponseEntity<Iterable<OrderModel>> getPaginatedOrders(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String q,
             @PageableDefault(sort = "created_at", direction = Sort.Direction.DESC) Pageable pageable) {
-        return new ResponseEntity<>(orderService.findAllPaginatedOrders(pageable), HttpStatus.OK);
+        return new ResponseEntity<>(orderService.searchOrders(status, q, pageable), HttpStatus.OK);
+    }
+
+    /** Comprobantes de transferencia subidos para el pedido: su dueño o un administrador. */
+    @GetMapping("/id/{id}/comprobantes")
+    public ResponseEntity<java.util.List<OrderProofOfPaymentModel>> getProofsOfPayment(@PathVariable UUID id) {
+        currentUser.checkOwnerOrAdmin(orderService.findOrderById(id).getUser().getId());
+        return new ResponseEntity<>(orderService.findProofsOfPayment(id), HttpStatus.OK);
     }
 
     @GetMapping("/id/{id}")
@@ -82,6 +92,11 @@ public class OrderController {
             @PathVariable boolean estado) {
         OrderModel orderUpdated = orderService.updateOrderControlled(id, estado);
         return new ResponseEntity<>(orderUpdated, HttpStatus.OK);
+    }
+
+    @PutMapping("/id/{id}/status/{status}")
+    public ResponseEntity<OrderModel> putOrderStatus(@PathVariable UUID id, @PathVariable OrderStatus status) {
+        return new ResponseEntity<>(orderService.updateOrderStatus(id, status), HttpStatus.OK);
     }
 
     /*
