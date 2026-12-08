@@ -52,6 +52,21 @@ public class OrderService {
         return orderRepository.findAllOrdersPaginated(pageable);
     }
 
+    /** Listado paginado del administrador, filtrado por estado y búsqueda. */
+    public Iterable<OrderModel> searchOrders(String status, String q, Pageable pageable) {
+        String normalizedStatus = switch (status == null ? "" : status.toUpperCase()) {
+            case "PENDING" -> "PENDING";
+            case "SETTLED" -> "SETTLED";
+            default -> "ALL";
+        };
+        String normalizedQuery = q == null ? "" : q.trim().toLowerCase();
+        return orderRepository.searchOrders(normalizedStatus, normalizedQuery, pageable);
+    }
+
+    public java.util.List<OrderProofOfPaymentModel> findProofsOfPayment(UUID orderId) {
+        return orderProofOfPaymentRepository.findByOrderId(orderId);
+    }
+
     public OrderModel findOrderById(UUID id) {
         return orderRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Order", id.toString()));

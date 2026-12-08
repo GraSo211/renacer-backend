@@ -28,6 +28,12 @@ public class UserService {
         return userRepository.findAllUsersPaginated(pageable);
     }
 
+    public Iterable<UserModel> searchUsers(String role, String q, Pageable pageable) {
+        String normalizedRole = "ADMIN".equalsIgnoreCase(role) ? "ADMIN" : "USER".equalsIgnoreCase(role) ? "USER" : "";
+        String normalizedQuery = q == null ? "" : q.trim().toLowerCase();
+        return userRepository.searchUsers(normalizedRole, normalizedQuery, pageable);
+    }
+
     public UserModel findUserByUsername(String username) {
         Optional<UserModel> user = userRepository.findByUsername(username);
         return user.orElseThrow(() -> new NotFoundException("User", username));

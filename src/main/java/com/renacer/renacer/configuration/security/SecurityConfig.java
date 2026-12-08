@@ -43,6 +43,7 @@ public class SecurityConfig {
                     // Reseñas: leerlas es público; escribir, ver la propia o borrar exige sesión
                     // y el servicio comprueba la compra y la autoría.
                     request.requestMatchers(HttpMethod.GET, "/api/reviews/product/*").permitAll();
+                    request.requestMatchers(HttpMethod.GET, "/api/reviews/admin").hasAuthority("ADMIN");
                     request.requestMatchers("/api/reviews/**").authenticated();
                     // Webhook de Mercado Pago: lo llama MP sin token; el pago se verifica contra su API.
                     request.requestMatchers(HttpMethod.POST, "/api/payment/mp/notification").permitAll();

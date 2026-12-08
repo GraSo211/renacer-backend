@@ -14,8 +14,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.renacer.renacer.app.reviews.models.AdminReviewDTO;
 import com.renacer.renacer.app.reviews.models.MyReviewDTO;
 import com.renacer.renacer.app.reviews.models.ReviewInputDTO;
 import com.renacer.renacer.app.reviews.models.ReviewModel;
@@ -38,6 +40,15 @@ public class ReviewController {
     public ResponseEntity<Page<ReviewModel>> getProductReviews(@PathVariable UUID productId,
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(reviewService.findByProduct(productId, pageable));
+    }
+
+    /** Solo administrador: todas las reseñas, para moderarlas. */
+    @GetMapping("/admin")
+    public ResponseEntity<Page<AdminReviewDTO>> getAdminReviews(
+            @RequestParam(defaultValue = "0") int rating,
+            @RequestParam(required = false) String q,
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return ResponseEntity.ok(reviewService.searchForAdmin(rating, q, pageable));
     }
 
     /** Si el usuario de la petición puede reseñar el producto y su reseña actual. */

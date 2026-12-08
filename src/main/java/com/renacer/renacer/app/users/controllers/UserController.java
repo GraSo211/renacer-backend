@@ -34,8 +34,10 @@ public class UserController {
 
     @GetMapping("/paginated")
     public ResponseEntity<Iterable<UserModel>> getPaginatedUsers(
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String role,
+            @org.springframework.web.bind.annotation.RequestParam(required = false) String q,
             @PageableDefault(sort = "created_at", direction = Sort.Direction.DESC) Pageable pageable) {
-        return new ResponseEntity<>(userService.findAllPaginatedUsers(pageable), HttpStatus.OK);
+        return new ResponseEntity<>(userService.searchUsers(role, q, pageable), HttpStatus.OK);
     }
 
     @GetMapping("/user/{username}")

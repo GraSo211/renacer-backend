@@ -41,8 +41,17 @@ public class OrderController {
 
     @GetMapping("/paginated")
     public ResponseEntity<Iterable<OrderModel>> getPaginatedOrders(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String q,
             @PageableDefault(sort = "created_at", direction = Sort.Direction.DESC) Pageable pageable) {
-        return new ResponseEntity<>(orderService.findAllPaginatedOrders(pageable), HttpStatus.OK);
+        return new ResponseEntity<>(orderService.searchOrders(status, q, pageable), HttpStatus.OK);
+    }
+
+    /** Comprobantes de transferencia subidos para el pedido: su dueño o un administrador. */
+    @GetMapping("/id/{id}/comprobantes")
+    public ResponseEntity<java.util.List<OrderProofOfPaymentModel>> getProofsOfPayment(@PathVariable UUID id) {
+        currentUser.checkOwnerOrAdmin(orderService.findOrderById(id).getUser().getId());
+        return new ResponseEntity<>(orderService.findProofsOfPayment(id), HttpStatus.OK);
     }
 
     @GetMapping("/id/{id}")

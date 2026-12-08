@@ -15,6 +15,19 @@ public interface OrderRepository extends CrudRepository<OrderModel, UUID> {
     @Query("SELECT o FROM OrderModel o")
     Page<OrderModel> findAllOrdersPaginated(Pageable pageable);
 
+    /**
+     * Listado del administrador con filtros. status: ALL, PENDING (ni pagado ni
+     * aprobado) o SETTLED (pagado o aprobado). q busca en el id y en el nombre del
+     * comprador; vacío no filtra.
+     */
+    @Query("SELECT o FROM OrderModel o LEFT JOIN o.orderAddress a WHERE "
+            + "(:status = 'ALL' "
+            + " OR (:status = 'PENDING' AND o.isPaid = false AND o.isControlled = false) "
+            + " OR (:status = 'SETTLED' AND (o.isPaid = true OR o.isControlled = true))) "
+            + "AND (:q = '' OR LOWER(CAST(o.id AS string)) LIKE CONCAT('%', :q, '%') "
+            + " OR LOWER(CONCAT(COALESCE(a.nombre, ''), ' ', COALESCE(a.apellido, ''))) LIKE CONCAT('%', :q, '%'))")
+    Page<OrderModel> searchOrders(@Param("status") String status, @Param("q") String q, Pageable pageable);
+
     @Query("SELECT o FROM OrderModel o WHERE o.user.id = :userId")
     public Iterable<OrderModel> findOrdersByUser(@Param("userId") UUID userId);
 

@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.renacer.renacer.app.users.models.UserModel;
@@ -16,6 +17,11 @@ public interface UserRepository extends CrudRepository<UserModel, UUID> {
 
     @Query("SELECT u FROM UserModel u")
     Page<UserModel> findAllUsersPaginated(Pageable pageable);
+
+    /** role vacío = todos. q busca en usuario y email; vacío no filtra. */
+    @Query("SELECT u FROM UserModel u WHERE (:role = '' OR CAST(u.role AS string) = :role) "
+            + "AND (:q = '' OR LOWER(u.username) LIKE CONCAT('%', :q, '%') OR LOWER(u.email) LIKE CONCAT('%', :q, '%'))")
+    Page<UserModel> searchUsers(@Param("role") String role, @Param("q") String q, Pageable pageable);
 
     public Optional<UserModel> findByUsername(String username);
 
