@@ -18,6 +18,7 @@ import com.renacer.renacer.app.orders.models.DTOs.OrderDTO;
 import com.renacer.renacer.app.orders.models.DTOs.OrderItemDTO;
 import com.renacer.renacer.app.orders.models.OrderItemsModel;
 import com.renacer.renacer.app.orders.models.OrderModel;
+import com.renacer.renacer.app.orders.models.OrderStatus;
 import com.renacer.renacer.app.orders.models.OrderProofOfPaymentModel;
 import com.renacer.renacer.app.orders.repository.OrderProofOfPaymentRepository;
 import com.renacer.renacer.app.orders.repository.OrderRepository;
@@ -204,6 +205,12 @@ public class OrderService {
     public OrderModel updateOrderControlled(UUID id, boolean estado) {
         OrderModel orderModel = findOrderById(id);
         orderModel.setControlled(estado);
+        return orderRepository.save(orderModel);
+    }
+
+    public OrderModel updateOrderStatus(UUID id, OrderStatus status) {
+        OrderModel orderModel = findOrderById(id);
+        orderModel.setStatus(status);
         return orderRepository.save(orderModel);
     }
 

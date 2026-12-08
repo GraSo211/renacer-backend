@@ -60,6 +60,11 @@ public class UserController {
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
+    @PutMapping("/{id}/active/{active}")
+    public ResponseEntity<UserModel> putUserActive(@PathVariable java.util.UUID id, @PathVariable boolean active) {
+        return new ResponseEntity<>(userService.updateUserActive(id, active, currentUser.get().getId()), HttpStatus.OK);
+    }
+
     /*
      * @PutMapping("/{id}")
      * public ResponseEntity<UserModel> putUser(@PathVariable UUID

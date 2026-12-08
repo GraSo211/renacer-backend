@@ -43,7 +43,8 @@ public class UserDetailServiceImpl implements UserDetailsService {
         SimpleGrantedAuthority role = new SimpleGrantedAuthority("ROLE_".concat(userModel.getRole().toString()));
         authorityList.add(role);
 
-        return new User(userModel.getUsername(), userModel.getPassword(), authorityList);
+        return new User(userModel.getUsername(), userModel.getPassword(), userModel.isActive(), true, true, true,
+                authorityList);
     }
 
     public AuthResponse loginUser(AuthModel authModel) {
@@ -63,6 +64,10 @@ public class UserDetailServiceImpl implements UserDetailsService {
             UserDetails userDetails = this.loadUserByUsername(username);
             if (!passwordEncoder.matches(password, userDetails.getPassword())) {
                 throw new BadCredentialsException("Invalid Username or password");
+            }
+            // Se comprueba después de la contraseña, para no revelar qué cuentas existen.
+            if (!userDetails.isEnabled()) {
+                throw new org.springframework.security.access.AccessDeniedException("La cuenta está desactivada.");
             }
 
             return new UsernamePasswordAuthenticationToken(username, password, userDetails.getAuthorities());

@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 import java.util.List;
 import java.util.Optional;
@@ -92,5 +93,20 @@ class OrderAdminSecurityTest {
         assertEquals(403, codigo(get(url).with(user(OTRO_EMAIL).authorities(() -> "USER"))));
         assertEquals(200, codigo(get(url).with(user(DUENIO_EMAIL).authorities(() -> "USER"))));
         assertEquals(200, codigo(get(url).with(user(ADMIN_EMAIL).authorities(() -> "ADMIN"))));
+    }
+
+    @Test
+    void soloElAdminCambiaElEstadoDelPedido() throws Exception {
+        String url = "/api/orders/id/" + pedidoId + "/status/SHIPPED";
+        int sinSesion = codigo(put(url));
+        assertTrue(sinSesion == 401 || sinSesion == 403);
+        assertEquals(403, codigo(put(url).with(user(DUENIO_EMAIL).authorities(() -> "USER"))));
+        assertEquals(200, codigo(put(url).with(user(ADMIN_EMAIL).authorities(() -> "ADMIN"))));
+    }
+
+    @Test
+    void estadoDesconocidoEsRechazado() throws Exception {
+        String url = "/api/orders/id/" + pedidoId + "/status/INVENTADO";
+        assertEquals(400, codigo(put(url).with(user(ADMIN_EMAIL).authorities(() -> "ADMIN"))));
     }
 }

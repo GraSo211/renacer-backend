@@ -23,6 +23,11 @@ public interface UserRepository extends CrudRepository<UserModel, UUID> {
             + "AND (:q = '' OR LOWER(u.username) LIKE CONCAT('%', :q, '%') OR LOWER(u.email) LIKE CONCAT('%', :q, '%'))")
     Page<UserModel> searchUsers(@Param("role") String role, @Param("q") String q, Pageable pageable);
 
+    /** Administradores activos: la columna puede ser null en cuentas viejas, que cuentan como activas. */
+    @Query("SELECT COUNT(u) FROM UserModel u WHERE u.role = com.renacer.renacer.app.users.models.Role.ADMIN "
+            + "AND (u.active IS NULL OR u.active = true)")
+    long countActiveAdmins();
+
     public Optional<UserModel> findByUsername(String username);
 
     public Optional<UserModel> findByEmail(String email);

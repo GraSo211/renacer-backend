@@ -13,6 +13,8 @@ import com.renacer.renacer.app.users.models.UserModel;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -71,5 +73,13 @@ public class OrderModel {
     private String transactionId;
 
     private boolean isControlled = false;
+
+    /** Los pedidos anteriores a este campo quedan en null en la base: se leen como RECEIVED. */
+    @Enumerated(EnumType.STRING)
+    private OrderStatus status = OrderStatus.RECEIVED;
+
+    public OrderStatus getStatus() {
+        return status == null ? OrderStatus.RECEIVED : status;
+    }
 
 }

@@ -29,9 +29,13 @@ public class CurrentUser {
             throw new AccessDeniedException("Debe estar autenticado.");
         }
         String subject = authentication.getName();
-        return userRepository.findByEmail(subject)
+        UserModel user = userRepository.findByEmail(subject)
                 .or(() -> userRepository.findByUsername(subject))
                 .orElseThrow(() -> new AccessDeniedException("Usuario no encontrado."));
+        if (!user.isActive()) {
+            throw new AccessDeniedException("La cuenta está desactivada.");
+        }
+        return user;
     }
 
     public boolean isAdmin() {

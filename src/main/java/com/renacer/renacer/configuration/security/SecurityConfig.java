@@ -52,6 +52,7 @@ public class SecurityConfig {
                     // controlador comprueba que el pedido sea del usuario (o que sea admin).
                     request.requestMatchers(HttpMethod.GET, "/api/orders/", "/api/orders/paginated").hasAuthority("ADMIN");
                     request.requestMatchers(HttpMethod.PUT, "/api/orders/id/*/controlled/*").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.PUT, "/api/orders/id/*/status/*").hasAuthority("ADMIN");
                     request.requestMatchers("/api/orders/**").authenticated();
 
                     // Direcciones: el listado completo solo admin; el resto con sesión y control de dueño.
@@ -80,6 +81,7 @@ public class SecurityConfig {
                     request.requestMatchers(HttpMethod.GET, "/api/users/", "/api/users/paginated").hasAuthority("ADMIN");
                     request.requestMatchers(HttpMethod.GET, "/api/users/**").authenticated();
                     request.requestMatchers(HttpMethod.PUT, "/api/users/*/role/*").hasAuthority("ADMIN");
+                    request.requestMatchers(HttpMethod.PUT, "/api/users/*/active/*").hasAuthority("ADMIN");
                     request.requestMatchers(HttpMethod.PUT, "/api/users/**").authenticated();
 
                     // Cualquier otro endpoint debe estar autenticado

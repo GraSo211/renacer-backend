@@ -33,7 +33,9 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lombok.AccessLevel;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Data
@@ -61,6 +63,15 @@ public class UserModel implements UserDetails {
 
     @Enumerated(EnumType.STRING)
     private Role role = Role.USER;
+
+    /** Las cuentas anteriores a este campo quedan en null en la base: se leen como activas. */
+    @Column(name = "active")
+    @Getter(AccessLevel.NONE)
+    private Boolean active = Boolean.TRUE;
+
+    public boolean isActive() {
+        return active == null || active;
+    }
 
     @CreationTimestamp
     private Date created_at;
