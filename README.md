@@ -1,6 +1,6 @@
 # Renacer — Backend
 
-API REST de **Renacer**, tienda online de velas y aromas. Expone catálogo, aromas, usuarios, direcciones, pedidos, pagos con Mercado Pago, reseñas y preguntas frecuentes. La consume el [frontend en Next.js](https://github.com/GraSo211/renacer-frontend).
+API REST de **Renacer**, tienda online de velas y aromas. Expone catálogo, aromas, usuarios, direcciones, pedidos (con estado de envío), cupones de descuento, pagos con Mercado Pago, reseñas y preguntas frecuentes. La consume el [frontend en Next.js](https://github.com/GraSo211/renacer-frontend).
 
 ## Stack
 
@@ -17,13 +17,14 @@ API REST de **Renacer**, tienda online de velas y aromas. Expone catálogo, arom
 src/main/java/com/renacer/renacer/
 ├── app/
 │   ├── address/      # direcciones de envío
+│   ├── coupons/      # cupones de descuento porcentual
 │   ├── faqs/         # preguntas frecuentes
 │   ├── fragrances/   # aromas
 │   ├── orders/       # pedidos y comprobantes
 │   ├── payments/     # Mercado Pago (preferencias + webhook)
 │   ├── products/     # productos, filtros y búsqueda
-│   ├── reviews/      # reseñas de productos
-│   └── users/        # usuarios y roles
+│   ├── reviews/      # reseñas de productos y moderación
+│   └── users/        # usuarios, roles y activación de cuentas
 ├── auth/             # login y registro
 ├── configuration/    # seguridad (JWT, SecurityConfig)
 ├── error/            # manejo de errores y excepciones
@@ -91,13 +92,16 @@ Todas las rutas cuelgan de `/api`. La autenticación es con `Authorization: Bear
 | Preguntas frecuentes | `GET /faqs/` | Público |
 | | `POST /faqs/`, `PUT /faqs/{id}`, `PUT /faqs/order`, `DELETE /faqs/{id}` | Admin |
 | Reseñas | `GET /reviews/product/{productId}` | Público |
+| | `GET /reviews/admin` | Admin |
 | | `GET /reviews/product/{productId}/me`, `POST /reviews/product/{productId}`, `DELETE /reviews/{id}` | Autenticado |
-| Pedidos | `GET /orders/id/{id}`, `/user/{id}`, `POST /orders/`, `POST /orders/comprobante`, `PUT /orders/{id}` | Autenticado |
-| | `GET /orders/`, `/paginated`, `PUT /orders/id/{id}/controlled/{estado}` | Admin |
+| Pedidos | `GET /orders/id/{id}`, `/id/{id}/comprobantes`, `/user/{id}`, `POST /orders/`, `POST /orders/comprobante`, `PUT /orders/{id}` | Autenticado |
+| | `GET /orders/`, `/paginated`, `PUT /orders/id/{id}/controlled/{estado}`, `PUT /orders/id/{id}/status/{status}` (`RECEIVED`, `PREPARING`, `SHIPPED`, `DELIVERED`) | Admin |
 | Direcciones | `GET /address/id/{id}`, `/user/{id}`, `POST`, `PUT`, `DELETE` | Autenticado |
 | | `GET /address/` | Admin |
 | Usuarios | `GET /users/user/{username}`, `/email/{email}`, `PUT /users/{id}` | Autenticado |
-| | `GET /users/`, `/paginated`, `PUT /users/{id}/role/{role}` | Admin |
+| | `GET /users/`, `/paginated`, `PUT /users/{id}/role/{role}`, `PUT /users/{id}/active/{active}` | Admin |
+| Cupones | `GET /coupons/validate/{code}` | Autenticado |
+| | `GET /coupons/`, `POST /coupons/`, `PUT /coupons/{id}/active/{active}`, `DELETE /coupons/{id}` | Admin |
 | Pagos | `POST /payment/mp/preference/{id}` | Autenticado |
 | | `POST /payment/mp/notification` (webhook de Mercado Pago) | Público |
 
