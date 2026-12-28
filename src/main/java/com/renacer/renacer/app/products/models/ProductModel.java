@@ -15,6 +15,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import com.renacer.renacer.app.fragrances.models.FragranceModel;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -49,6 +50,8 @@ public class ProductModel {
 
     @NotNull(message = "description is required")
     @NotBlank(message = "description is required")
+    // En la base es TEXT: sin esto Hibernate intenta pasarla a varchar(255) en cada arranque y falla.
+    @Column(columnDefinition = "TEXT")
     private String description;
 
     @NotNull(message = "category is required")
